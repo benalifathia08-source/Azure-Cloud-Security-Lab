@@ -14,6 +14,8 @@ Remove-TypeData System.Array -ErrorAction SilentlyContinue
 $sub = az account show --query id -o tsv
 $assign = az role assignment list --scope "/subscriptions/$sub" --include-inherited `
   --query "[?roleDefinitionName=='Owner' || roleDefinitionName=='User Access Administrator'].{role:roleDefinitionName, type:principalType, name:principalName, scope:scope}" -o json | ConvertFrom-Json
+# Privacy: the lab owner's personal sign-in name must not end up in a public file.
+foreach ($x in $assign) { if ($x.name -like '*#EXT#*') { $x.name = 'lab-owner (personal account, redacted)' } }
 $apps = az rest --method get --url 'https://graph.microsoft.com/v1.0/applications?$select=displayName,passwordCredentials,keyCredentials' -o json | ConvertFrom-Json
 $secrets = foreach ($a in $apps.value) {
   foreach ($p in $a.passwordCredentials) {

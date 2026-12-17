@@ -1,9 +1,9 @@
 ﻿{
-    "date":  "2026-12-17T23:44:02",
+    "date":  "2026-12-17T23:44:18",
     "version":  "v0",
     "privilegedAssignments":  [
                                   {
-                                      "name":  "benalifathia08_gmail.com#EXT#@<tenant>",
+                                      "name":  "lab-owner (personal account, redacted)",
                                       "role":  "Owner",
                                       "scope":  "/subscriptions/<subscription-id>",
                                       "type":  "User"
