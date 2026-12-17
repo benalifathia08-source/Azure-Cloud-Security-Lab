@@ -1,0 +1,1391 @@
+{
+    "check_type": "terraform",
+    "results": {
+        "failed_checks": [
+            {
+                "check_id": "CKV_AZURE_59",
+                "bc_check_id": "BC_AZR_NETWORKING_18",
+                "check_name": "Ensure that Storage accounts disallow public access",
+                "check_result": {
+                    "result": "FAILED",
+                    "evaluated_keys": [
+                        "public_network_access_enabled"
+                    ]
+                },
+                "code_block": null,
+                "file_path": "\\lab\\workload.tf",
+                "file_abs_path": "terraform\\lab\\workload.tf",
+                "repo_file_path": "/terraform/lab/workload.tf",
+                "file_line_range": [
+                    14,
+                    26
+                ],
+                "resource": "azurerm_storage_account.data",
+                "evaluations": null,
+                "check_class": "checkov.terraform.checks.resource.azure.StorageAccountDisablePublicAccess",
+                "fixed_definition": null,
+                "entity_tags": null,
+                "caller_file_path": null,
+                "caller_file_line_range": null,
+                "resource_address": null,
+                "severity": null,
+                "bc_category": null,
+                "benchmarks": null,
+                "description": null,
+                "short_description": null,
+                "vulnerability_details": null,
+                "connected_node": null,
+                "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-networking-policies/ensure-that-storage-accounts-disallow-public-access",
+                "details": [],
+                "check_len": null,
+                "definition_context_file_path": "terraform\\lab\\workload.tf"
+            },
+            {
+                "check_id": "CKV_AZURE_33",
+                "bc_check_id": "BC_AZR_LOGGING_4",
+                "check_name": "Ensure Storage logging is enabled for Queue service for read, write and delete requests",
+                "check_result": {
+                    "result": "FAILED",
+                    "evaluated_keys": [
+                        "account_kind"
+                    ]
+                },
+                "code_block": null,
+                "file_path": "\\lab\\workload.tf",
+                "file_abs_path": "terraform\\lab\\workload.tf",
+                "repo_file_path": "/terraform/lab/workload.tf",
+                "file_line_range": [
+                    14,
+                    26
+                ],
+                "resource": "azurerm_storage_account.data",
+                "evaluations": null,
+                "check_class": "checkov.terraform.checks.resource.azure.StorageAccountLoggingQueueServiceEnabled",
+                "fixed_definition": null,
+                "entity_tags": null,
+                "caller_file_path": null,
+                "caller_file_line_range": null,
+                "resource_address": null,
+                "severity": null,
+                "bc_category": null,
+                "benchmarks": null,
+                "description": null,
+                "short_description": null,
+                "vulnerability_details": null,
+                "connected_node": null,
+                "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-logging-policies/enable-requests-on-storage-logging-for-queue-service",
+                "details": [],
+                "check_len": null,
+                "definition_context_file_path": "terraform\\lab\\workload.tf"
+            },
+            {
+                "check_id": "CKV_AZURE_44",
+                "bc_check_id": "BC_AZR_STORAGE_2",
+                "check_name": "Ensure Storage Account is using the latest version of TLS encryption",
+                "check_result": {
+                    "result": "FAILED",
+                    "evaluated_keys": [
+                        "min_tls_version"
+                    ]
+                },
+                "code_block": null,
+                "file_path": "\\lab\\workload.tf",
+                "file_abs_path": "terraform\\lab\\workload.tf",
+                "repo_file_path": "/terraform/lab/workload.tf",
+                "file_line_range": [
+                    14,
+                    26
+                ],
+                "resource": "azurerm_storage_account.data",
+                "evaluations": null,
+                "check_class": "checkov.terraform.checks.resource.azure.StorageAccountMinimumTlsVersion",
+                "fixed_definition": null,
+                "entity_tags": null,
+                "caller_file_path": null,
+                "caller_file_line_range": null,
+                "resource_address": null,
+                "severity": null,
+                "bc_category": null,
+                "benchmarks": null,
+                "description": null,
+                "short_description": null,
+                "vulnerability_details": null,
+                "connected_node": null,
+                "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-storage-policies/bc-azr-storage-2",
+                "details": [],
+                "check_len": null,
+                "definition_context_file_path": "terraform\\lab\\workload.tf"
+            },
+            {
+                "check_id": "CKV_AZURE_206",
+                "bc_check_id": "BC_AZR_GENERAL_111",
+                "check_name": "Ensure that Storage Accounts use replication",
+                "check_result": {
+                    "result": "FAILED",
+                    "evaluated_keys": [
+                        "account_replication_type"
+                    ]
+                },
+                "code_block": null,
+                "file_path": "\\lab\\workload.tf",
+                "file_abs_path": "terraform\\lab\\workload.tf",
+                "repo_file_path": "/terraform/lab/workload.tf",
+                "file_line_range": [
+                    14,
+                    26
+                ],
+                "resource": "azurerm_storage_account.data",
+                "evaluations": null,
+                "check_class": "checkov.terraform.checks.resource.azure.StorageAccountsUseReplication",
+                "fixed_definition": null,
+                "entity_tags": null,
+                "caller_file_path": null,
+                "caller_file_line_range": null,
+                "resource_address": null,
+                "severity": null,
+                "bc_category": null,
+                "benchmarks": null,
+                "description": null,
+                "short_description": null,
+                "vulnerability_details": null,
+                "connected_node": null,
+                "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-general-policies/azr-general-206",
+                "details": [],
+                "check_len": null,
+                "definition_context_file_path": "terraform\\lab\\workload.tf"
+            },
+            {
+                "check_id": "CKV_AZURE_190",
+                "bc_check_id": "BC_AZR_NETWORKING_72",
+                "check_name": "Ensure that Storage blobs restrict public access",
+                "check_result": {
+                    "result": "FAILED",
+                    "evaluated_keys": [
+                        "allow_nested_items_to_be_public"
+                    ]
+                },
+                "code_block": null,
+                "file_path": "\\lab\\workload.tf",
+                "file_abs_path": "terraform\\lab\\workload.tf",
+                "repo_file_path": "/terraform/lab/workload.tf",
+                "file_line_range": [
+                    14,
+                    26
+                ],
+                "resource": "azurerm_storage_account.data",
+                "evaluations": null,
+                "check_class": "checkov.terraform.checks.resource.azure.StorageBlobRestrictPublicAccess",
+                "fixed_definition": null,
+                "entity_tags": null,
+                "caller_file_path": null,
+                "caller_file_line_range": null,
+                "resource_address": null,
+                "severity": null,
+                "bc_category": null,
+                "benchmarks": null,
+                "description": null,
+                "short_description": null,
+                "vulnerability_details": null,
+                "connected_node": null,
+                "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-networking-policies/azr-networking-190",
+                "details": [],
+                "check_len": null,
+                "definition_context_file_path": "terraform\\lab\\workload.tf"
+            },
+            {
+                "check_id": "CKV_AZURE_34",
+                "bc_check_id": "BC_AZR_NETWORKING_14",
+                "check_name": "Ensure that 'Public access level' is set to Private for blob containers",
+                "check_result": {
+                    "result": "FAILED",
+                    "evaluated_keys": [
+                        "container_access_type/[0]"
+                    ]
+                },
+                "code_block": null,
+                "file_path": "\\lab\\workload.tf",
+                "file_abs_path": "terraform\\lab\\workload.tf",
+                "repo_file_path": "/terraform/lab/workload.tf",
+                "file_line_range": [
+                    28,
+                    32
+                ],
+                "resource": "azurerm_storage_container.reports",
+                "evaluations": null,
+                "check_class": "checkov.terraform.checks.resource.azure.StorageBlobServiceContainerPrivateAccess",
+                "fixed_definition": null,
+                "entity_tags": null,
+                "caller_file_path": null,
+                "caller_file_line_range": null,
+                "resource_address": null,
+                "severity": null,
+                "bc_category": null,
+                "benchmarks": null,
+                "description": null,
+                "short_description": null,
+                "vulnerability_details": null,
+                "connected_node": null,
+                "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-networking-policies/set-public-access-level-to-private-for-blob-containers",
+                "details": [],
+                "check_len": null,
+                "definition_context_file_path": "terraform\\lab\\workload.tf"
+            },
+            {
+                "check_id": "CKV_AZURE_189",
+                "bc_check_id": "BC_AZR_NETWORKING_71",
+                "check_name": "Ensure that Azure Key Vault disables public network access",
+                "check_result": {
+                    "result": "FAILED",
+                    "evaluated_keys": [
+                        "public_network_access_enabled"
+                    ]
+                },
+                "code_block": null,
+                "file_path": "\\lab\\workload.tf",
+                "file_abs_path": "terraform\\lab\\workload.tf",
+                "repo_file_path": "/terraform/lab/workload.tf",
+                "file_line_range": [
+                    42,
+                    61
+                ],
+                "resource": "azurerm_key_vault.main",
+                "evaluations": null,
+                "check_class": "checkov.terraform.checks.resource.azure.KeyVaultDisablesPublicNetworkAccess",
+                "fixed_definition": null,
+                "entity_tags": null,
+                "caller_file_path": null,
+                "caller_file_line_range": null,
+                "resource_address": null,
+                "severity": null,
+                "bc_category": null,
+                "benchmarks": null,
+                "description": null,
+                "short_description": null,
+                "vulnerability_details": null,
+                "connected_node": null,
+                "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-networking-policies/azr-networking-189",
+                "details": [],
+                "check_len": null,
+                "definition_context_file_path": "terraform\\lab\\workload.tf"
+            },
+            {
+                "check_id": "CKV_AZURE_109",
+                "bc_check_id": "BC_AZR_NETWORKING_33",
+                "check_name": "Ensure that key vault allows firewall rules settings",
+                "check_result": {
+                    "result": "FAILED",
+                    "evaluated_keys": [
+                        "network_acls/[0]/default_action"
+                    ]
+                },
+                "code_block": null,
+                "file_path": "\\lab\\workload.tf",
+                "file_abs_path": "terraform\\lab\\workload.tf",
+                "repo_file_path": "/terraform/lab/workload.tf",
+                "file_line_range": [
+                    42,
+                    61
+                ],
+                "resource": "azurerm_key_vault.main",
+                "evaluations": null,
+                "check_class": "checkov.terraform.checks.resource.azure.KeyVaultEnablesFirewallRulesSettings",
+                "fixed_definition": null,
+                "entity_tags": null,
+                "caller_file_path": null,
+                "caller_file_line_range": null,
+                "resource_address": null,
+                "severity": null,
+                "bc_category": null,
+                "benchmarks": null,
+                "description": null,
+                "short_description": null,
+                "vulnerability_details": null,
+                "connected_node": null,
+                "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-networking-policies/ensure-that-key-vault-allows-firewall-rules-settings",
+                "details": [],
+                "check_len": null,
+                "definition_context_file_path": "terraform\\lab\\workload.tf"
+            },
+            {
+                "check_id": "CKV_AZURE_110",
+                "bc_check_id": "BC_AZR_GENERAL_40",
+                "check_name": "Ensure that key vault enables purge protection",
+                "check_result": {
+                    "result": "FAILED",
+                    "evaluated_keys": [
+                        "purge_protection_enabled"
+                    ]
+                },
+                "code_block": null,
+                "file_path": "\\lab\\workload.tf",
+                "file_abs_path": "terraform\\lab\\workload.tf",
+                "repo_file_path": "/terraform/lab/workload.tf",
+                "file_line_range": [
+                    42,
+                    61
+                ],
+                "resource": "azurerm_key_vault.main",
+                "evaluations": null,
+                "check_class": "checkov.terraform.checks.resource.azure.KeyVaultEnablesPurgeProtection",
+                "fixed_definition": null,
+                "entity_tags": null,
+                "caller_file_path": null,
+                "caller_file_line_range": null,
+                "resource_address": null,
+                "severity": null,
+                "bc_category": null,
+                "benchmarks": null,
+                "description": null,
+                "short_description": null,
+                "vulnerability_details": null,
+                "connected_node": null,
+                "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-general-policies/ensure-that-key-vault-enables-purge-protection",
+                "details": [],
+                "check_len": null,
+                "definition_context_file_path": "terraform\\lab\\workload.tf"
+            },
+            {
+                "check_id": "CKV_AZURE_42",
+                "bc_check_id": "BC_AZR_GENERAL_11",
+                "check_name": "Ensure the key vault is recoverable",
+                "check_result": {
+                    "result": "FAILED",
+                    "evaluated_keys": [
+                        "purge_protection_enabled",
+                        "soft_delete_enabled"
+                    ]
+                },
+                "code_block": null,
+                "file_path": "\\lab\\workload.tf",
+                "file_abs_path": "terraform\\lab\\workload.tf",
+                "repo_file_path": "/terraform/lab/workload.tf",
+                "file_line_range": [
+                    42,
+                    61
+                ],
+                "resource": "azurerm_key_vault.main",
+                "evaluations": null,
+                "check_class": "checkov.terraform.checks.resource.azure.KeyvaultRecoveryEnabled",
+                "fixed_definition": null,
+                "entity_tags": null,
+                "caller_file_path": null,
+                "caller_file_line_range": null,
+                "resource_address": null,
+                "severity": null,
+                "bc_category": null,
+                "benchmarks": null,
+                "description": null,
+                "short_description": null,
+                "vulnerability_details": null,
+                "connected_node": null,
+                "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-general-policies/ensure-the-key-vault-is-recoverable",
+                "details": [],
+                "check_len": null,
+                "definition_context_file_path": "terraform\\lab\\workload.tf"
+            },
+            {
+                "check_id": "CKV_AZURE_41",
+                "bc_check_id": "BC_AZR_SECRETS_1",
+                "check_name": "Ensure that the expiration date is set on all secrets",
+                "check_result": {
+                    "result": "FAILED",
+                    "evaluated_keys": [
+                        "expiration_date"
+                    ]
+                },
+                "code_block": null,
+                "file_path": "\\lab\\workload.tf",
+                "file_abs_path": "terraform\\lab\\workload.tf",
+                "repo_file_path": "/terraform/lab/workload.tf",
+                "file_line_range": [
+                    68,
+                    73
+                ],
+                "resource": "azurerm_key_vault_secret.fake_db",
+                "evaluations": null,
+                "check_class": "checkov.terraform.checks.resource.azure.SecretExpirationDate",
+                "fixed_definition": null,
+                "entity_tags": null,
+                "caller_file_path": null,
+                "caller_file_line_range": null,
+                "resource_address": null,
+                "severity": null,
+                "bc_category": null,
+                "benchmarks": null,
+                "description": null,
+                "short_description": null,
+                "vulnerability_details": null,
+                "connected_node": null,
+                "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-secrets-policies/set-an-expiration-date-on-all-secrets",
+                "details": [],
+                "check_len": null,
+                "definition_context_file_path": "terraform\\lab\\workload.tf"
+            },
+            {
+                "check_id": "CKV_AZURE_10",
+                "bc_check_id": "BC_AZR_NETWORKING_3",
+                "check_name": "Ensure that SSH access is restricted from the internet",
+                "check_result": {
+                    "result": "FAILED",
+                    "evaluated_keys": [
+                        "security_rule/[0]/access",
+                        "security_rule/[0]/direction",
+                        "security_rule/[0]/protocol",
+                        "security_rule/[0]/destination_port_range",
+                        "security_rule/[0]/destination_port_ranges",
+                        "security_rule/[0]/source_address_prefix",
+                        "security_rule/[0]/source_address_prefixes"
+                    ]
+                },
+                "code_block": null,
+                "file_path": "\\lab\\workload.tf",
+                "file_abs_path": "terraform\\lab\\workload.tf",
+                "repo_file_path": "/terraform/lab/workload.tf",
+                "file_line_range": [
+                    105,
+                    123
+                ],
+                "resource": "azurerm_network_security_group.vm",
+                "evaluations": null,
+                "check_class": "checkov.terraform.checks.resource.azure.NSGRuleSSHAccessRestricted",
+                "fixed_definition": null,
+                "entity_tags": null,
+                "caller_file_path": null,
+                "caller_file_line_range": null,
+                "resource_address": null,
+                "severity": null,
+                "bc_category": null,
+                "benchmarks": null,
+                "description": null,
+                "short_description": null,
+                "vulnerability_details": null,
+                "connected_node": null,
+                "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-networking-policies/bc-azr-networking-3",
+                "details": [],
+                "check_len": null,
+                "definition_context_file_path": "terraform\\lab\\workload.tf"
+            },
+            {
+                "check_id": "CKV_AZURE_50",
+                "bc_check_id": "BC_AZR_GENERAL_14",
+                "check_name": "Ensure Virtual Machine Extensions are not Installed",
+                "check_result": {
+                    "result": "FAILED",
+                    "evaluated_keys": [
+                        "allow_extension_operations"
+                    ]
+                },
+                "code_block": null,
+                "file_path": "\\lab\\workload.tf",
+                "file_abs_path": "terraform\\lab\\workload.tf",
+                "repo_file_path": "/terraform/lab/workload.tf",
+                "file_line_range": [
+                    160,
+                    190
+                ],
+                "resource": "azurerm_linux_virtual_machine.app",
+                "evaluations": null,
+                "check_class": "checkov.terraform.checks.resource.azure.AzureInstanceExtensions",
+                "fixed_definition": null,
+                "entity_tags": null,
+                "caller_file_path": null,
+                "caller_file_line_range": null,
+                "resource_address": null,
+                "severity": null,
+                "bc_category": null,
+                "benchmarks": null,
+                "description": null,
+                "short_description": null,
+                "vulnerability_details": null,
+                "connected_node": null,
+                "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-general-policies/bc-azr-general-14",
+                "details": [],
+                "check_len": null,
+                "definition_context_file_path": "terraform\\lab\\workload.tf"
+            },
+            {
+                "check_id": "CKV_AZURE_1",
+                "bc_check_id": "BC_AZR_NETWORKING_1",
+                "check_name": "Ensure Azure Instance does not use basic authentication(Use SSH Key Instead)",
+                "check_result": {
+                    "result": "FAILED",
+                    "evaluated_keys": [
+                        "disable_password_authentication"
+                    ]
+                },
+                "code_block": null,
+                "file_path": "\\lab\\workload.tf",
+                "file_abs_path": "terraform\\lab\\workload.tf",
+                "repo_file_path": "/terraform/lab/workload.tf",
+                "file_line_range": [
+                    160,
+                    190
+                ],
+                "resource": "azurerm_linux_virtual_machine.app",
+                "evaluations": null,
+                "check_class": "checkov.terraform.checks.resource.azure.AzureInstancePassword",
+                "fixed_definition": null,
+                "entity_tags": null,
+                "caller_file_path": null,
+                "caller_file_line_range": null,
+                "resource_address": null,
+                "severity": null,
+                "bc_category": null,
+                "benchmarks": null,
+                "description": null,
+                "short_description": null,
+                "vulnerability_details": null,
+                "connected_node": null,
+                "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-networking-policies/bc-azr-networking-1",
+                "details": [],
+                "check_len": null,
+                "definition_context_file_path": "terraform\\lab\\workload.tf"
+            },
+            {
+                "check_id": "CKV_AZURE_178",
+                "bc_check_id": "BC_AZR_GENERAL_102",
+                "check_name": "Ensure linux VM enables SSH with keys for secure communication",
+                "check_result": {
+                    "result": "FAILED",
+                    "evaluated_keys": [
+                        "admin_ssh_key/[0]/public_key"
+                    ]
+                },
+                "code_block": null,
+                "file_path": "\\lab\\workload.tf",
+                "file_abs_path": "terraform\\lab\\workload.tf",
+                "repo_file_path": "/terraform/lab/workload.tf",
+                "file_line_range": [
+                    160,
+                    190
+                ],
+                "resource": "azurerm_linux_virtual_machine.app",
+                "evaluations": null,
+                "check_class": "checkov.terraform.checks.resource.azure.LinuxVMUsesSSH",
+                "fixed_definition": null,
+                "entity_tags": null,
+                "caller_file_path": null,
+                "caller_file_line_range": null,
+                "resource_address": null,
+                "severity": null,
+                "bc_category": null,
+                "benchmarks": null,
+                "description": null,
+                "short_description": null,
+                "vulnerability_details": null,
+                "connected_node": null,
+                "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-general-policies/azr-general-178",
+                "details": [],
+                "check_len": null,
+                "definition_context_file_path": "terraform\\lab\\workload.tf"
+            },
+            {
+                "check_id": "CKV_AZURE_149",
+                "bc_check_id": "BC_AZR_GENERAL_84",
+                "check_name": "Ensure that Virtual machine does not enable password authentication",
+                "check_result": {
+                    "result": "FAILED",
+                    "evaluated_keys": [
+                        "disable_password_authentication"
+                    ]
+                },
+                "code_block": null,
+                "file_path": "\\lab\\workload.tf",
+                "file_abs_path": "terraform\\lab\\workload.tf",
+                "repo_file_path": "/terraform/lab/workload.tf",
+                "file_line_range": [
+                    160,
+                    190
+                ],
+                "resource": "azurerm_linux_virtual_machine.app",
+                "evaluations": null,
+                "check_class": "checkov.terraform.checks.resource.azure.VMDisablePasswordAuthentication",
+                "fixed_definition": null,
+                "entity_tags": null,
+                "caller_file_path": null,
+                "caller_file_line_range": null,
+                "resource_address": null,
+                "severity": null,
+                "bc_category": null,
+                "benchmarks": null,
+                "description": null,
+                "short_description": null,
+                "vulnerability_details": null,
+                "connected_node": null,
+                "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-general-policies/ensure-azure-virtual-machine-does-not-enable-password-authentication",
+                "details": [],
+                "check_len": null,
+                "definition_context_file_path": "terraform\\lab\\workload.tf"
+            },
+            {
+                "check_id": "CKV2_AZURE_32",
+                "bc_check_id": "BC_AZR_GENERAL_125",
+                "check_name": "Ensure private endpoint is configured to key vault",
+                "check_result": {
+                    "result": "FAILED",
+                    "entity": {
+                        "azurerm_key_vault": {
+                            "main": {
+                                "__end_line__": 61,
+                                "__start_line__": 42,
+                                "access_policy": [
+                                    {
+                                        "object_id": [
+                                            "data.azurerm_client_config.current.object_id"
+                                        ],
+                                        "secret_permissions": [
+                                            [
+                                                "Delete",
+                                                "Get",
+                                                "List",
+                                                "Purge",
+                                                "Recover",
+                                                "Set"
+                                            ]
+                                        ],
+                                        "tenant_id": [
+                                            "data.azurerm_client_config.current.tenant_id"
+                                        ]
+                                    }
+                                ],
+                                "location": [
+                                    "swedencentral"
+                                ],
+                                "name": [
+                                    "kv-asl-${random_string.suffix.result}"
+                                ],
+                                "public_network_access_enabled": [
+                                    true
+                                ],
+                                "purge_protection_enabled": [
+                                    false
+                                ],
+                                "rbac_authorization_enabled": [
+                                    false
+                                ],
+                                "resource_group_name": [
+                                    "rg-asl-workload"
+                                ],
+                                "sku_name": [
+                                    "standard"
+                                ],
+                                "soft_delete_retention_days": [
+                                    7
+                                ],
+                                "tags": [
+                                    {
+                                        "data": "fake-only",
+                                        "managed": "terraform",
+                                        "project": "azure-cloud-security-lab"
+                                    }
+                                ],
+                                "tenant_id": [
+                                    "data.azurerm_client_config.current.tenant_id"
+                                ],
+                                "__address__": "azurerm_key_vault.main"
+                            }
+                        }
+                    },
+                    "evaluated_keys": [
+                        "resource_type"
+                    ]
+                },
+                "code_block": null,
+                "file_path": "\\workload.tf",
+                "file_abs_path": "terraform\\lab\\workload.tf",
+                "repo_file_path": "/terraform/lab/workload.tf",
+                "file_line_range": [
+                    42,
+                    61
+                ],
+                "resource": "azurerm_key_vault.main",
+                "evaluations": null,
+                "check_class": "checkov.common.graph.checks_infra.base_check",
+                "fixed_definition": null,
+                "entity_tags": {
+                    "data": "fake-only",
+                    "managed": "terraform",
+                    "project": "azure-cloud-security-lab"
+                },
+                "caller_file_path": null,
+                "caller_file_line_range": null,
+                "resource_address": null,
+                "severity": null,
+                "bc_category": null,
+                "benchmarks": null,
+                "description": null,
+                "short_description": null,
+                "vulnerability_details": null,
+                "connected_node": null,
+                "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-general-policies/bc-azure-2-32",
+                "details": [],
+                "check_len": null,
+                "definition_context_file_path": "terraform\\lab\\workload.tf"
+            },
+            {
+                "check_id": "CKV_AZURE_119",
+                "bc_check_id": "BC_AZR_NETWORKING_36",
+                "check_name": "Ensure that Network Interfaces don't use public IPs",
+                "check_result": {
+                    "result": "FAILED",
+                    "entity": {
+                        "azurerm_network_interface": {
+                            "vm": {
+                                "__end_line__": 152,
+                                "__start_line__": 139,
+                                "ip_configuration": [
+                                    {
+                                        "name": [
+                                            "primary"
+                                        ],
+                                        "private_ip_address_allocation": [
+                                            "Dynamic"
+                                        ],
+                                        "public_ip_address_id": [
+                                            "azurerm_public_ip.vm.id"
+                                        ],
+                                        "subnet_id": [
+                                            "azurerm_subnet.vm.id"
+                                        ]
+                                    }
+                                ],
+                                "location": [
+                                    "swedencentral"
+                                ],
+                                "name": [
+                                    "nic-asl-vm"
+                                ],
+                                "resource_group_name": [
+                                    "rg-asl-workload"
+                                ],
+                                "tags": [
+                                    {
+                                        "data": "fake-only",
+                                        "managed": "terraform",
+                                        "project": "azure-cloud-security-lab"
+                                    }
+                                ],
+                                "__address__": "azurerm_network_interface.vm"
+                            }
+                        }
+                    },
+                    "evaluated_keys": [
+                        "resource_type"
+                    ]
+                },
+                "code_block": null,
+                "file_path": "\\workload.tf",
+                "file_abs_path": "terraform\\lab\\workload.tf",
+                "repo_file_path": "/terraform/lab/workload.tf",
+                "file_line_range": [
+                    139,
+                    152
+                ],
+                "resource": "azurerm_network_interface.vm",
+                "evaluations": null,
+                "check_class": "checkov.common.graph.checks_infra.base_check",
+                "fixed_definition": null,
+                "entity_tags": {
+                    "data": "fake-only",
+                    "managed": "terraform",
+                    "project": "azure-cloud-security-lab"
+                },
+                "caller_file_path": null,
+                "caller_file_line_range": null,
+                "resource_address": null,
+                "severity": null,
+                "bc_category": null,
+                "benchmarks": null,
+                "description": null,
+                "short_description": null,
+                "vulnerability_details": null,
+                "connected_node": null,
+                "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-networking-policies/ensure-that-network-interfaces-dont-use-public-ips",
+                "details": [],
+                "check_len": null,
+                "definition_context_file_path": "terraform\\lab\\workload.tf"
+            },
+            {
+                "check_id": "CKV2_AZURE_40",
+                "bc_check_id": "BC_AZR_IAM_20",
+                "check_name": "Ensure storage account is not configured with Shared Key authorization",
+                "check_result": {
+                    "result": "FAILED",
+                    "entity": {
+                        "azurerm_storage_account": {
+                            "data": {
+                                "__end_line__": 26,
+                                "__start_line__": 14,
+                                "account_replication_type": [
+                                    "LRS"
+                                ],
+                                "account_tier": [
+                                    "Standard"
+                                ],
+                                "allow_nested_items_to_be_public": [
+                                    true
+                                ],
+                                "location": [
+                                    "swedencentral"
+                                ],
+                                "min_tls_version": [
+                                    "TLS1_0"
+                                ],
+                                "name": [
+                                    "stasldata${random_string.suffix.result}"
+                                ],
+                                "public_network_access_enabled": [
+                                    true
+                                ],
+                                "resource_group_name": [
+                                    "rg-asl-workload"
+                                ],
+                                "shared_access_key_enabled": [
+                                    true
+                                ],
+                                "tags": [
+                                    {
+                                        "data": "fake-only",
+                                        "managed": "terraform",
+                                        "project": "azure-cloud-security-lab"
+                                    }
+                                ],
+                                "__address__": "azurerm_storage_account.data"
+                            }
+                        }
+                    },
+                    "evaluated_keys": [
+                        "shared_access_key_enabled"
+                    ]
+                },
+                "code_block": null,
+                "file_path": "\\workload.tf",
+                "file_abs_path": "terraform\\lab\\workload.tf",
+                "repo_file_path": "/terraform/lab/workload.tf",
+                "file_line_range": [
+                    14,
+                    26
+                ],
+                "resource": "azurerm_storage_account.data",
+                "evaluations": null,
+                "check_class": "checkov.common.graph.checks_infra.base_check",
+                "fixed_definition": null,
+                "entity_tags": {
+                    "data": "fake-only",
+                    "managed": "terraform",
+                    "project": "azure-cloud-security-lab"
+                },
+                "caller_file_path": null,
+                "caller_file_line_range": null,
+                "resource_address": null,
+                "severity": null,
+                "bc_category": null,
+                "benchmarks": null,
+                "description": null,
+                "short_description": null,
+                "vulnerability_details": null,
+                "connected_node": null,
+                "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-iam-policies/bc-azure-2-40",
+                "details": [],
+                "check_len": null,
+                "definition_context_file_path": "terraform\\lab\\workload.tf"
+            },
+            {
+                "check_id": "CKV2_AZURE_47",
+                "bc_check_id": "BC_AZR_IAM_22",
+                "check_name": "Ensure storage account is configured without blob anonymous access",
+                "check_result": {
+                    "result": "FAILED",
+                    "entity": {
+                        "azurerm_storage_account": {
+                            "data": {
+                                "__end_line__": 26,
+                                "__start_line__": 14,
+                                "account_replication_type": [
+                                    "LRS"
+                                ],
+                                "account_tier": [
+                                    "Standard"
+                                ],
+                                "allow_nested_items_to_be_public": [
+                                    true
+                                ],
+                                "location": [
+                                    "swedencentral"
+                                ],
+                                "min_tls_version": [
+                                    "TLS1_0"
+                                ],
+                                "name": [
+                                    "stasldata${random_string.suffix.result}"
+                                ],
+                                "public_network_access_enabled": [
+                                    true
+                                ],
+                                "resource_group_name": [
+                                    "rg-asl-workload"
+                                ],
+                                "shared_access_key_enabled": [
+                                    true
+                                ],
+                                "tags": [
+                                    {
+                                        "data": "fake-only",
+                                        "managed": "terraform",
+                                        "project": "azure-cloud-security-lab"
+                                    }
+                                ],
+                                "__address__": "azurerm_storage_account.data"
+                            }
+                        }
+                    },
+                    "evaluated_keys": [
+                        "allow_nested_items_to_be_public"
+                    ]
+                },
+                "code_block": null,
+                "file_path": "\\workload.tf",
+                "file_abs_path": "terraform\\lab\\workload.tf",
+                "repo_file_path": "/terraform/lab/workload.tf",
+                "file_line_range": [
+                    14,
+                    26
+                ],
+                "resource": "azurerm_storage_account.data",
+                "evaluations": null,
+                "check_class": "checkov.common.graph.checks_infra.base_check",
+                "fixed_definition": null,
+                "entity_tags": {
+                    "data": "fake-only",
+                    "managed": "terraform",
+                    "project": "azure-cloud-security-lab"
+                },
+                "caller_file_path": null,
+                "caller_file_line_range": null,
+                "resource_address": null,
+                "severity": null,
+                "bc_category": null,
+                "benchmarks": null,
+                "description": null,
+                "short_description": null,
+                "vulnerability_details": null,
+                "connected_node": null,
+                "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-iam-policies/bc-azure-2-47",
+                "details": [],
+                "check_len": null,
+                "definition_context_file_path": "terraform\\lab\\workload.tf"
+            },
+            {
+                "check_id": "CKV2_AZURE_33",
+                "bc_check_id": "BC_AZR_GENERAL_126",
+                "check_name": "Ensure storage account is configured with private endpoint",
+                "check_result": {
+                    "result": "FAILED",
+                    "entity": {
+                        "azurerm_storage_account": {
+                            "data": {
+                                "__end_line__": 26,
+                                "__start_line__": 14,
+                                "account_replication_type": [
+                                    "LRS"
+                                ],
+                                "account_tier": [
+                                    "Standard"
+                                ],
+                                "allow_nested_items_to_be_public": [
+                                    true
+                                ],
+                                "location": [
+                                    "swedencentral"
+                                ],
+                                "min_tls_version": [
+                                    "TLS1_0"
+                                ],
+                                "name": [
+                                    "stasldata${random_string.suffix.result}"
+                                ],
+                                "public_network_access_enabled": [
+                                    true
+                                ],
+                                "resource_group_name": [
+                                    "rg-asl-workload"
+                                ],
+                                "shared_access_key_enabled": [
+                                    true
+                                ],
+                                "tags": [
+                                    {
+                                        "data": "fake-only",
+                                        "managed": "terraform",
+                                        "project": "azure-cloud-security-lab"
+                                    }
+                                ],
+                                "__address__": "azurerm_storage_account.data"
+                            }
+                        }
+                    },
+                    "evaluated_keys": [
+                        "resource_type"
+                    ]
+                },
+                "code_block": null,
+                "file_path": "\\workload.tf",
+                "file_abs_path": "terraform\\lab\\workload.tf",
+                "repo_file_path": "/terraform/lab/workload.tf",
+                "file_line_range": [
+                    14,
+                    26
+                ],
+                "resource": "azurerm_storage_account.data",
+                "evaluations": null,
+                "check_class": "checkov.common.graph.checks_infra.base_check",
+                "fixed_definition": null,
+                "entity_tags": {
+                    "data": "fake-only",
+                    "managed": "terraform",
+                    "project": "azure-cloud-security-lab"
+                },
+                "caller_file_path": null,
+                "caller_file_line_range": null,
+                "resource_address": null,
+                "severity": null,
+                "bc_category": null,
+                "benchmarks": null,
+                "description": null,
+                "short_description": null,
+                "vulnerability_details": null,
+                "connected_node": null,
+                "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-general-policies/bc-azure-2-33",
+                "details": [],
+                "check_len": null,
+                "definition_context_file_path": "terraform\\lab\\workload.tf"
+            },
+            {
+                "check_id": "CKV2_AZURE_41",
+                "bc_check_id": "BC_AZR_IAM_21",
+                "check_name": "Ensure storage account is configured with SAS expiration policy",
+                "check_result": {
+                    "result": "FAILED",
+                    "entity": {
+                        "azurerm_storage_account": {
+                            "data": {
+                                "__end_line__": 26,
+                                "__start_line__": 14,
+                                "account_replication_type": [
+                                    "LRS"
+                                ],
+                                "account_tier": [
+                                    "Standard"
+                                ],
+                                "allow_nested_items_to_be_public": [
+                                    true
+                                ],
+                                "location": [
+                                    "swedencentral"
+                                ],
+                                "min_tls_version": [
+                                    "TLS1_0"
+                                ],
+                                "name": [
+                                    "stasldata${random_string.suffix.result}"
+                                ],
+                                "public_network_access_enabled": [
+                                    true
+                                ],
+                                "resource_group_name": [
+                                    "rg-asl-workload"
+                                ],
+                                "shared_access_key_enabled": [
+                                    true
+                                ],
+                                "tags": [
+                                    {
+                                        "data": "fake-only",
+                                        "managed": "terraform",
+                                        "project": "azure-cloud-security-lab"
+                                    }
+                                ],
+                                "__address__": "azurerm_storage_account.data"
+                            }
+                        }
+                    },
+                    "evaluated_keys": [
+                        "sas_policy/expiration_period",
+                        "sas_policy",
+                        "shared_access_key_enabled"
+                    ]
+                },
+                "code_block": null,
+                "file_path": "\\workload.tf",
+                "file_abs_path": "terraform\\lab\\workload.tf",
+                "repo_file_path": "/terraform/lab/workload.tf",
+                "file_line_range": [
+                    14,
+                    26
+                ],
+                "resource": "azurerm_storage_account.data",
+                "evaluations": null,
+                "check_class": "checkov.common.graph.checks_infra.base_check",
+                "fixed_definition": null,
+                "entity_tags": {
+                    "data": "fake-only",
+                    "managed": "terraform",
+                    "project": "azure-cloud-security-lab"
+                },
+                "caller_file_path": null,
+                "caller_file_line_range": null,
+                "resource_address": null,
+                "severity": null,
+                "bc_category": null,
+                "benchmarks": null,
+                "description": null,
+                "short_description": null,
+                "vulnerability_details": null,
+                "connected_node": null,
+                "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-iam-policies/bc-azure-2-41",
+                "details": [],
+                "check_len": null,
+                "definition_context_file_path": "terraform\\lab\\workload.tf"
+            },
+            {
+                "check_id": "CKV2_AZURE_38",
+                "bc_check_id": "BC_AZR_GENERAL_128",
+                "check_name": "Ensure soft-delete is enabled on Azure storage account",
+                "check_result": {
+                    "result": "FAILED",
+                    "entity": {
+                        "azurerm_storage_account": {
+                            "data": {
+                                "__end_line__": 26,
+                                "__start_line__": 14,
+                                "account_replication_type": [
+                                    "LRS"
+                                ],
+                                "account_tier": [
+                                    "Standard"
+                                ],
+                                "allow_nested_items_to_be_public": [
+                                    true
+                                ],
+                                "location": [
+                                    "swedencentral"
+                                ],
+                                "min_tls_version": [
+                                    "TLS1_0"
+                                ],
+                                "name": [
+                                    "stasldata${random_string.suffix.result}"
+                                ],
+                                "public_network_access_enabled": [
+                                    true
+                                ],
+                                "resource_group_name": [
+                                    "rg-asl-workload"
+                                ],
+                                "shared_access_key_enabled": [
+                                    true
+                                ],
+                                "tags": [
+                                    {
+                                        "data": "fake-only",
+                                        "managed": "terraform",
+                                        "project": "azure-cloud-security-lab"
+                                    }
+                                ],
+                                "__address__": "azurerm_storage_account.data"
+                            }
+                        }
+                    },
+                    "evaluated_keys": [
+                        "blob_properties/delete_retention_policy/days",
+                        "blob_properties/delete_retention_policy",
+                        "account_kind"
+                    ]
+                },
+                "code_block": null,
+                "file_path": "\\workload.tf",
+                "file_abs_path": "terraform\\lab\\workload.tf",
+                "repo_file_path": "/terraform/lab/workload.tf",
+                "file_line_range": [
+                    14,
+                    26
+                ],
+                "resource": "azurerm_storage_account.data",
+                "evaluations": null,
+                "check_class": "checkov.common.graph.checks_infra.base_check",
+                "fixed_definition": null,
+                "entity_tags": {
+                    "data": "fake-only",
+                    "managed": "terraform",
+                    "project": "azure-cloud-security-lab"
+                },
+                "caller_file_path": null,
+                "caller_file_line_range": null,
+                "resource_address": null,
+                "severity": null,
+                "bc_category": null,
+                "benchmarks": null,
+                "description": null,
+                "short_description": null,
+                "vulnerability_details": null,
+                "connected_node": null,
+                "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-general-policies/bc-azure-2-38",
+                "details": [],
+                "check_len": null,
+                "definition_context_file_path": "terraform\\lab\\workload.tf"
+            },
+            {
+                "check_id": "CKV2_AZURE_21",
+                "bc_check_id": "BC_AZR_LOGGING_11",
+                "check_name": "Ensure Storage logging is enabled for Blob service for read requests",
+                "check_result": {
+                    "result": "FAILED",
+                    "entity": {
+                        "azurerm_storage_container": {
+                            "reports": {
+                                "__end_line__": 32,
+                                "__start_line__": 28,
+                                "container_access_type": [
+                                    "blob"
+                                ],
+                                "name": [
+                                    "reports"
+                                ],
+                                "storage_account_id": [
+                                    "azurerm_storage_account.data.id"
+                                ],
+                                "__address__": "azurerm_storage_container.reports"
+                            }
+                        }
+                    },
+                    "evaluated_keys": [
+                        "blob_container_names",
+                        "resource_type",
+                        "container_access_type"
+                    ]
+                },
+                "code_block": null,
+                "file_path": "\\workload.tf",
+                "file_abs_path": "terraform\\lab\\workload.tf",
+                "repo_file_path": "/terraform/lab/workload.tf",
+                "file_line_range": [
+                    28,
+                    32
+                ],
+                "resource": "azurerm_storage_container.reports",
+                "evaluations": null,
+                "check_class": "checkov.common.graph.checks_infra.base_check",
+                "fixed_definition": null,
+                "entity_tags": {},
+                "caller_file_path": null,
+                "caller_file_line_range": null,
+                "resource_address": null,
+                "severity": null,
+                "bc_category": null,
+                "benchmarks": null,
+                "description": null,
+                "short_description": null,
+                "vulnerability_details": null,
+                "connected_node": null,
+                "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-logging-policies/ensure-storage-logging-is-enabled-for-blob-service-for-read-requests",
+                "details": [],
+                "check_len": null,
+                "definition_context_file_path": "terraform\\lab\\workload.tf"
+            },
+            {
+                "check_id": "CKV2_AZURE_1",
+                "bc_check_id": "BC_AZR_GENERAL_32",
+                "check_name": "Ensure storage for critical data are encrypted with Customer Managed Key",
+                "check_result": {
+                    "result": "FAILED",
+                    "entity": {
+                        "azurerm_storage_account": {
+                            "data": {
+                                "__end_line__": 26,
+                                "__start_line__": 14,
+                                "account_replication_type": [
+                                    "LRS"
+                                ],
+                                "account_tier": [
+                                    "Standard"
+                                ],
+                                "allow_nested_items_to_be_public": [
+                                    true
+                                ],
+                                "location": [
+                                    "swedencentral"
+                                ],
+                                "min_tls_version": [
+                                    "TLS1_0"
+                                ],
+                                "name": [
+                                    "stasldata${random_string.suffix.result}"
+                                ],
+                                "public_network_access_enabled": [
+                                    true
+                                ],
+                                "resource_group_name": [
+                                    "rg-asl-workload"
+                                ],
+                                "shared_access_key_enabled": [
+                                    true
+                                ],
+                                "tags": [
+                                    {
+                                        "data": "fake-only",
+                                        "managed": "terraform",
+                                        "project": "azure-cloud-security-lab"
+                                    }
+                                ],
+                                "__address__": "azurerm_storage_account.data"
+                            }
+                        }
+                    },
+                    "evaluated_keys": [
+                        "customer_managed_key/key_vault_key_id",
+                        "resource_type"
+                    ]
+                },
+                "code_block": null,
+                "file_path": "\\workload.tf",
+                "file_abs_path": "terraform\\lab\\workload.tf",
+                "repo_file_path": "/terraform/lab/workload.tf",
+                "file_line_range": [
+                    14,
+                    26
+                ],
+                "resource": "azurerm_storage_account.data",
+                "evaluations": null,
+                "check_class": "checkov.common.graph.checks_infra.base_check",
+                "fixed_definition": null,
+                "entity_tags": {
+                    "data": "fake-only",
+                    "managed": "terraform",
+                    "project": "azure-cloud-security-lab"
+                },
+                "caller_file_path": null,
+                "caller_file_line_range": null,
+                "resource_address": null,
+                "severity": null,
+                "bc_category": null,
+                "benchmarks": null,
+                "description": null,
+                "short_description": null,
+                "vulnerability_details": null,
+                "connected_node": null,
+                "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-general-policies/ensure-storage-for-critical-data-are-encrypted-with-customer-managed-key",
+                "details": [],
+                "check_len": null,
+                "definition_context_file_path": "terraform\\lab\\workload.tf"
+            }
+        ]
+    },
+    "summary": {
+        "passed": 25,
+        "failed": 25,
+        "skipped": 7,
+        "parsing_errors": 0,
+        "resource_count": 36,
+        "checkov_version": "3.2.445"
+    }
+}

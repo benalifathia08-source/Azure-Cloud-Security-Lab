@@ -15,3 +15,9 @@ variable "log_daily_cap_gb" {
   type        = number
   default     = 0.5
 }
+
+variable "vm_size" {
+  description = "Smallest size this Free Trial can get in the region. B2ats_v2 failed twice with AllocationFailed (no capacity), so the Intel twin is used."
+  type        = string
+  default     = "Standard_B2ts_v2"
+}

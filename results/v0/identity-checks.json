@@ -1,0 +1,32 @@
+﻿{
+    "date":  "2026-12-17T23:44:02",
+    "version":  "v0",
+    "privilegedAssignments":  [
+                                  {
+                                      "name":  "benalifathia08_gmail.com#EXT#@<tenant>",
+                                      "role":  "Owner",
+                                      "scope":  "/subscriptions/<subscription-id>",
+                                      "type":  "User"
+                                  },
+                                  {
+                                      "name":  "lab-ops-admin@<tenant>",
+                                      "role":  "Owner",
+                                      "scope":  "/subscriptions/<subscription-id>",
+                                      "type":  "User"
+                                  },
+                                  {
+                                      "name":  "2ffd3aff-7bfd-46d4-b594-1a9bddc861c1",
+                                      "role":  "Owner",
+                                      "scope":  "/subscriptions/<subscription-id>",
+                                      "type":  "ServicePrincipal"
+                                  }
+                              ],
+    "standingPrivilegedNonHuman":  1,
+    "appSecrets":  {
+                       "app":  "app-asl-reporting",
+                       "secret":  "v0-long-lived-secret",
+                       "validDays":  730,
+                       "risky":  true
+                   },
+    "longLivedSecrets":  1
+}

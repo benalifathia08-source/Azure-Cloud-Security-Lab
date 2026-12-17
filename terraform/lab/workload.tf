@@ -1,0 +1,212 @@
+# -----------------------------------------------------------------------------
+# Workload (M2, version v0): storage, Key Vault, a small Linux VM and its identity.
+# Lines marked "PLANTED #n" are deliberate mistakes; M3 fixes each one in its own commit.
+# Everything here holds fake data only.
+# -----------------------------------------------------------------------------
+
+resource "azurerm_resource_group" "workload" {
+  name     = "rg-${var.prefix}-workload"
+  location = var.location
+  tags     = local.tags
+}
+
+# ---------- Storage (PLANTED #1) ----------
+resource "azurerm_storage_account" "data" {
+  name                     = "stasldata${local.sfx}"
+  resource_group_name      = azurerm_resource_group.workload.name
+  location                 = azurerm_resource_group.workload.location
+  account_tier             = "Standard"
+  account_replication_type = "LRS"
+
+  allow_nested_items_to_be_public = true     # PLANTED #1: containers may be opened to anonymous readers
+  shared_access_key_enabled       = true     # PLANTED #1: account keys (full access) can be used
+  min_tls_version                 = "TLS1_0" # PLANTED #1: old TLS accepted
+  public_network_access_enabled   = true
+  tags                            = local.tags
+}
+
+resource "azurerm_storage_container" "reports" {
+  name                  = "reports"
+  storage_account_id    = azurerm_storage_account.data.id
+  container_access_type = "blob" # PLANTED #1: anyone on the internet can read the files
+}
+
+# The admin (the Terraform runner) reads and writes data with Entra ID, not with account keys.
+resource "azurerm_role_assignment" "admin_data" {
+  scope                = azurerm_storage_account.data.id
+  role_definition_name = "Storage Blob Data Contributor"
+  principal_id         = data.azurerm_client_config.current.object_id
+}
+
+resource "azurerm_storage_blob" "fake_report" {
+  depends_on           = [azurerm_role_assignment.admin_data] # role must exist before the upload
+  name                 = "q4-customer-report.csv"
+  storage_container_id = azurerm_storage_container.reports.id
+  type                 = "Block"
+  source_content       = "id,name,email\n1,Fake Person,fake.person@example.invalid\n2,Test User,test.user@example.invalid\n"
+}
+
+# ---------- Key Vault (PLANTED #2) ----------
+resource "azurerm_key_vault" "main" {
+  name                       = "kv-${var.prefix}-${local.sfx}"
+  resource_group_name        = azurerm_resource_group.workload.name
+  location                   = azurerm_resource_group.workload.location
+  tenant_id                  = data.azurerm_client_config.current.tenant_id
+  sku_name                   = "standard"
+  soft_delete_retention_days = 7
+
+  rbac_authorization_enabled    = false # PLANTED #2: legacy access policies instead of Azure RBAC
+  purge_protection_enabled      = false # PLANTED #2: a deleted vault can be purged at once
+  public_network_access_enabled = true  # PLANTED #2: reachable from any network
+
+  access_policy {
+    tenant_id          = data.azurerm_client_config.current.tenant_id
+    object_id          = data.azurerm_client_config.current.object_id
+    secret_permissions = ["Get", "List", "Set", "Delete", "Purge", "Recover"]
+  }
+
+  tags = local.tags
+}
+
+resource "random_password" "fake_db" {
+  length  = 24
+  special = false
+}
+
+resource "azurerm_key_vault_secret" "fake_db" {
+  name         = "fake-db-password"
+  value        = random_password.fake_db.result
+  key_vault_id = azurerm_key_vault.main.id
+  content_type = "text/plain"
+}
+
+# ---------- Managed identity (PLANTED #4) ----------
+resource "azurerm_user_assigned_identity" "vm" {
+  name                = "id-${var.prefix}-vm"
+  resource_group_name = azurerm_resource_group.workload.name
+  location            = azurerm_resource_group.workload.location
+  tags                = local.tags
+}
+
+resource "azurerm_role_assignment" "vm_owner" {
+  scope                = data.azurerm_subscription.current.id
+  role_definition_name = "Owner" # PLANTED #4: whoever controls the VM controls the subscription
+  principal_id         = azurerm_user_assigned_identity.vm.principal_id
+}
+
+# ---------- Network + VM (PLANTED #3) ----------
+resource "azurerm_virtual_network" "main" {
+  name                = "vnet-${var.prefix}"
+  resource_group_name = azurerm_resource_group.workload.name
+  location            = azurerm_resource_group.workload.location
+  address_space       = ["10.40.0.0/16"]
+  tags                = local.tags
+}
+
+resource "azurerm_subnet" "vm" {
+  name                 = "snet-vm"
+  resource_group_name  = azurerm_resource_group.workload.name
+  virtual_network_name = azurerm_virtual_network.main.name
+  address_prefixes     = ["10.40.1.0/24"]
+}
+
+resource "azurerm_network_security_group" "vm" {
+  name                = "nsg-${var.prefix}-vm"
+  resource_group_name = azurerm_resource_group.workload.name
+  location            = azurerm_resource_group.workload.location
+
+  security_rule {
+    name                       = "allow-ssh-any"
+    priority                   = 100
+    direction                  = "Inbound"
+    access                     = "Allow"
+    protocol                   = "Tcp"
+    source_port_range          = "*"
+    destination_port_range     = "22"
+    source_address_prefix      = "*" # PLANTED #3: SSH open to the whole internet
+    destination_address_prefix = "*"
+  }
+
+  tags = local.tags
+}
+
+resource "azurerm_subnet_network_security_group_association" "vm" {
+  subnet_id                 = azurerm_subnet.vm.id
+  network_security_group_id = azurerm_network_security_group.vm.id
+}
+
+resource "azurerm_public_ip" "vm" {
+  name                = "pip-${var.prefix}-vm" # PLANTED #3: VM directly on the internet
+  resource_group_name = azurerm_resource_group.workload.name
+  location            = azurerm_resource_group.workload.location
+  allocation_method   = "Static"
+  sku                 = "Standard"
+  tags                = local.tags
+}
+
+resource "azurerm_network_interface" "vm" {
+  name                = "nic-${var.prefix}-vm"
+  resource_group_name = azurerm_resource_group.workload.name
+  location            = azurerm_resource_group.workload.location
+
+  ip_configuration {
+    name                          = "primary"
+    subnet_id                     = azurerm_subnet.vm.id
+    private_ip_address_allocation = "Dynamic"
+    public_ip_address_id          = azurerm_public_ip.vm.id
+  }
+
+  tags = local.tags
+}
+
+resource "random_password" "vm_admin" {
+  length           = 32
+  special          = true
+  override_special = "!#%*-_=+"
+}
+
+resource "azurerm_linux_virtual_machine" "app" {
+  name                  = "vm-${var.prefix}-app"
+  resource_group_name   = azurerm_resource_group.workload.name
+  location              = azurerm_resource_group.workload.location
+  size                  = var.vm_size
+  network_interface_ids = [azurerm_network_interface.vm.id]
+
+  admin_username                  = "labadmin"
+  admin_password                  = random_password.vm_admin.result
+  disable_password_authentication = false # PLANTED #3: password login allowed
+
+  identity {
+    type         = "UserAssigned"
+    identity_ids = [azurerm_user_assigned_identity.vm.id]
+  }
+
+  os_disk {
+    caching              = "ReadWrite"
+    storage_account_type = "Standard_LRS"
+    disk_size_gb         = 30
+  }
+
+  source_image_reference {
+    publisher = "Canonical"
+    offer     = "ubuntu-24_04-lts"
+    sku       = "server"
+    version   = "latest"
+  }
+
+  tags = local.tags
+}
+
+# PLANTED #7: no diagnostic settings on the storage account or the Key Vault,
+# so reads of the data and of the secrets leave no trace in Log Analytics.
+
+output "v0_summary" {
+  value = {
+    storage_account = azurerm_storage_account.data.name
+    public_blob_url = "${azurerm_storage_account.data.primary_blob_endpoint}${azurerm_storage_container.reports.name}/${azurerm_storage_blob.fake_report.name}"
+    key_vault       = azurerm_key_vault.main.name
+    vm_name         = azurerm_linux_virtual_machine.app.name
+    vm_public_ip    = azurerm_public_ip.vm.ip_address
+    log_workspace   = azurerm_log_analytics_workspace.main.name
+  }
+}
