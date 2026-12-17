@@ -1,0 +1,20 @@
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+override.tf
+override.tf.json
+*_override.tf
+# local settings that may hold IDs or secrets
+*.auto.tfvars
+# Python
+.venv/
+__pycache__/
+# scan output is copied into results/ on purpose; raw tool output stays local
+scans-raw/
+# private working files (never published)
+PROJECT_LOG.md
+LAB_REPORT.md
+PLAN.md

@@ -1,0 +1,50 @@
+# Checks every push and pull request. It has NO cloud credentials at all:
+# it only reads the code, so a malicious pull request can't touch Azure.
+name: terraform-checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: fmt, validate, tflint
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.17.3
+      - name: terraform fmt
+        run: terraform fmt -check -recursive terraform
+      - name: terraform validate (no backend, no credentials)
+        run: |
+          for d in terraform/bootstrap terraform/lab; do
+            terraform -chdir=$d init -backend=false -input=false
+            terraform -chdir=$d validate
+          done
+      - uses: terraform-linters/setup-tflint@v4
+        with:
+          tflint_version: v0.66.0
+      - name: tflint
+        run: |
+          tflint --init --config "$GITHUB_WORKSPACE/.tflint.hcl"
+          tflint --recursive --config "$GITHUB_WORKSPACE/.tflint.hcl"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+  checkov:
+    name: Checkov security gate
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install checkov==3.2.445
+      - name: checkov
+        run: checkov --config-file .checkov.yaml

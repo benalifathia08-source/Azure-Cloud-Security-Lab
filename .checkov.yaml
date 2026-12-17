@@ -1,0 +1,11 @@
+# Checkov scans the Terraform code for insecure settings before anything is deployed.
+# Every skipped check is skipped inside the code, next to the resource, with the reason.
+directory:
+  - terraform
+framework:
+  - terraform
+compact: true
+quiet: true
+# M2 (v0 baseline): report only, the planted mistakes are expected to fail.
+# M3 switches this to false so any failed check blocks the pull request.
+soft-fail: true
