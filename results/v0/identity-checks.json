@@ -1,5 +1,5 @@
 ﻿{
-    "date":  "2026-12-17T23:44:18",
+    "date":  "2026-12-17T23:44:31",
     "version":  "v0",
     "privilegedAssignments":  [
                                   {
@@ -9,7 +9,7 @@
                                       "type":  "User"
                                   },
                                   {
-                                      "name":  "lab-ops-admin@<tenant>",
+                                      "name":  "lab-ops-admin@<tenant>.onmicrosoft.com",
                                       "role":  "Owner",
                                       "scope":  "/subscriptions/<subscription-id>",
                                       "type":  "User"

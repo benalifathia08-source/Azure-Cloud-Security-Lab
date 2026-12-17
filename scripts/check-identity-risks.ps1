@@ -31,5 +31,7 @@ $out = [pscustomobject]@{
   longLivedSecrets = @($secrets | Where-Object risky).Count
 }
 New-Item -ItemType Directory -Force "results/$Version" | Out-Null
-$out | ConvertTo-Json -Depth 5 | Set-Content "results/$Version/identity-checks.json" -Encoding utf8
-$out | ConvertTo-Json -Depth 5
+# Privacy: the tenant domain is built from the owner's e-mail address; replace it.
+$domain = az rest --method get --url 'https://graph.microsoft.com/v1.0/organization?$select=verifiedDomains' --query 'value[0].verifiedDomains[0].name' -o tsv
+($out | ConvertTo-Json -Depth 5).Replace($domain, '<tenant>.onmicrosoft.com') | Set-Content "results/$Version/identity-checks.json" -Encoding utf8
+Get-Content "results/$Version/identity-checks.json"
