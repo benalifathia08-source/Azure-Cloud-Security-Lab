@@ -1,0 +1,81 @@
+{
+  "tool": "scripts/live_checks.py",
+  "version": "v0",
+  "taken_utc": "2026-12-21T23:55:26+00:00",
+  "safe": 0,
+  "total": 7,
+  "checks": [
+    {
+      "mistake": 1,
+      "check": "Storage locked down",
+      "result": "AT RISK",
+      "facts": {
+        "anonymous_download_http": 200,
+        "public_blobs_allowed": true,
+        "account_keys_allowed": true,
+        "minimum_tls": "TLS1_0"
+      }
+    },
+    {
+      "mistake": 2,
+      "check": "Key Vault locked down",
+      "result": "AT RISK",
+      "facts": {
+        "uses_azure_rbac": false,
+        "purge_protection": false,
+        "network_default": "Allow"
+      }
+    },
+    {
+      "mistake": 3,
+      "check": "VM not reachable from the internet",
+      "result": "AT RISK",
+      "facts": {
+        "inbound_rules_open_to_internet": [
+          "allow-ssh-any"
+        ],
+        "public_ips": 1,
+        "vms_found": 1,
+        "password_login": true
+      }
+    },
+    {
+      "mistake": 4,
+      "check": "No machine identity with Owner",
+      "result": "AT RISK",
+      "facts": {
+        "machine_identities_with_owner_level_rights": 1
+      }
+    },
+    {
+      "mistake": 5,
+      "check": "No long-lived app secret",
+      "result": "AT RISK",
+      "facts": {
+        "client_secrets": [
+          {
+            "app": "app-asl-reporting",
+            "expires": "2028-12-17"
+          }
+        ]
+      }
+    },
+    {
+      "mistake": 6,
+      "check": "No everyday user with Owner",
+      "result": "AT RISK",
+      "facts": {
+        "users_with_owner_level_rights_besides_the_lab_admin": 1
+      }
+    },
+    {
+      "mistake": 7,
+      "check": "Data and secret reads are logged",
+      "result": "AT RISK",
+      "facts": {
+        "storage_log_exports": 0,
+        "key_vault_log_exports": 0
+      }
+    }
+  ]
+}

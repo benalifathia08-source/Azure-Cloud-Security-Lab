@@ -1,0 +1,295 @@
+{
+  "tool": "Microsoft Defender for Cloud (free foundational CSPM)",
+  "taken": "2026-12-22",
+  "environment": "v0",
+  "secure_score": {
+    "current": 5.6,
+    "max": 23,
+    "percentage": 0.2435
+  },
+  "assessment_counts": {
+    "Healthy": 13,
+    "NotApplicable": 7,
+    "Unhealthy": 24
+  },
+  "controls": [
+    {
+      "control": "Encrypt data in transit",
+      "current": 4.0,
+      "max": 4,
+      "unhealthy": 0,
+      "healthy": 2
+    },
+    {
+      "control": "Restrict unauthorized network access",
+      "current": 0.0,
+      "max": 4,
+      "unhealthy": 2,
+      "healthy": 0
+    },
+    {
+      "control": "Implement security best practices",
+      "current": 0.0,
+      "max": 0,
+      "unhealthy": 1,
+      "healthy": 3
+    },
+    {
+      "control": "Enable auditing and logging",
+      "current": 0.0,
+      "max": 1,
+      "unhealthy": 1,
+      "healthy": 0
+    },
+    {
+      "control": "Enable encryption at rest",
+      "current": 0.0,
+      "max": 4,
+      "unhealthy": 1,
+      "healthy": 0
+    },
+    {
+      "control": "Apply system updates",
+      "current": 0.0,
+      "max": 6,
+      "unhealthy": 1,
+      "healthy": 0
+    },
+    {
+      "control": "Manage access and permissions",
+      "current": 1.6,
+      "max": 4,
+      "unhealthy": 3,
+      "healthy": 2
+    },
+    {
+      "control": "Enable enhanced security features",
+      "current": 0.0,
+      "max": 0,
+      "unhealthy": 1,
+      "healthy": 0
+    }
+  ],
+  "assessments": [
+    {
+      "status": "Healthy",
+      "recommendation": "A maximum of 3 owners should be designated for subscriptions",
+      "resource": "/subscriptions/<subscription-id>"
+    },
+    {
+      "status": "Healthy",
+      "recommendation": "Key vaults should have soft delete enabled",
+      "resource": "/subscriptions/<subscription-id>/resourcegroups/rg-asl-workload/providers/microsoft.keyvault/vaults/kv-asl-cmcvp"
+    },
+    {
+      "status": "Healthy",
+      "recommendation": "Network Watcher should be enabled",
+      "resource": "/subscriptions/<subscription-id>/resourcegroups/rg-asl-workload/providers/microsoft.network/virtualnetworks/vnet-asl"
+    },
+    {
+      "status": "Healthy",
+      "recommendation": "Secure Boot should be enabled on supported Windows virtual machines",
+      "resource": "/subscriptions/<subscription-id>/resourcegroups/rg-asl-workload/providers/microsoft.compute/virtualmachines/vm-asl-app"
+    },
+    {
+      "status": "Healthy",
+      "recommendation": "Secure transfer to storage accounts should be enabled",
+      "resource": "/subscriptions/<subscription-id>/resourcegroups/rg-asl-tfstate/providers/microsoft.storage/storageaccounts/stasltfstateyhlahw"
+    },
+    {
+      "status": "Healthy",
+      "recommendation": "Secure transfer to storage accounts should be enabled",
+      "resource": "/subscriptions/<subscription-id>/resourcegroups/rg-asl-workload/providers/microsoft.storage/storageaccounts/stasldatacmcvp"
+    },
+    {
+      "status": "Healthy",
+      "recommendation": "Storage account public access should be disallowed",
+      "resource": "/subscriptions/<subscription-id>/resourcegroups/rg-asl-tfstate/providers/microsoft.storage/storageaccounts/stasltfstateyhlahw"
+    },
+    {
+      "status": "Healthy",
+      "recommendation": "Storage accounts should be migrated to new Azure Resource Manager resources",
+      "resource": "/subscriptions/<subscription-id>/resourcegroups/rg-asl-tfstate/providers/microsoft.storage/storageaccounts/stasltfstateyhlahw"
+    },
+    {
+      "status": "Healthy",
+      "recommendation": "Storage accounts should be migrated to new Azure Resource Manager resources",
+      "resource": "/subscriptions/<subscription-id>/resourcegroups/rg-asl-workload/providers/microsoft.storage/storageaccounts/stasldatacmcvp"
+    },
+    {
+      "status": "Healthy",
+      "recommendation": "Storage accounts should prevent shared key access",
+      "resource": "/subscriptions/<subscription-id>/resourcegroups/rg-asl-tfstate/providers/microsoft.storage/storageaccounts/stasltfstateyhlahw"
+    },
+    {
+      "status": "Healthy",
+      "recommendation": "There should be more than one owner assigned to subscriptions",
+      "resource": "/subscriptions/<subscription-id>"
+    },
+    {
+      "status": "Healthy",
+      "recommendation": "Virtual machines should be migrated to new Azure Resource Manager resources",
+      "resource": "/subscriptions/<subscription-id>/resourcegroups/rg-asl-workload/providers/microsoft.compute/virtualmachines/vm-asl-app"
+    },
+    {
+      "status": "Healthy",
+      "recommendation": "vTPM should be enabled on supported virtual machines",
+      "resource": "/subscriptions/<subscription-id>/resourcegroups/rg-asl-workload/providers/microsoft.compute/virtualmachines/vm-asl-app"
+    },
+    {
+      "status": "NotApplicable",
+      "recommendation": "Authentication to Linux machines should require SSH keys",
+      "resource": "/subscriptions/<subscription-id>/resourcegroups/rg-asl-workload/providers/microsoft.compute/virtualmachines/vm-asl-app"
+    },
+    {
+      "status": "NotApplicable",
+      "recommendation": "Microsoft Defender for APIs should be enabled",
+      "resource": "/subscriptions/<subscription-id>"
+    },
+    {
+      "status": "NotApplicable",
+      "recommendation": "Microsoft Defender for App Service should be enabled",
+      "resource": "/subscriptions/<subscription-id>"
+    },
+    {
+      "status": "NotApplicable",
+      "recommendation": "Microsoft Defender for Azure SQL Database servers should be enabled",
+      "resource": "/subscriptions/<subscription-id>"
+    },
+    {
+      "status": "NotApplicable",
+      "recommendation": "Microsoft Defender for Containers should be enabled",
+      "resource": "/subscriptions/<subscription-id>"
+    },
+    {
+      "status": "NotApplicable",
+      "recommendation": "Microsoft Defender for SQL servers on machines should be enabled",
+      "resource": "/subscriptions/<subscription-id>"
+    },
+    {
+      "status": "NotApplicable",
+      "recommendation": "Microsoft Defender for open-source relational databases should be enabled",
+      "resource": "/subscriptions/<subscription-id>"
+    },
+    {
+      "status": "Unhealthy",
+      "recommendation": "Azure Backup should be enabled for virtual machines",
+      "resource": "/subscriptions/<subscription-id>/resourcegroups/rg-asl-workload/providers/microsoft.compute/virtualmachines/vm-asl-app"
+    },
+    {
+      "status": "Unhealthy",
+      "recommendation": "Azure Key Vaults should use private link",
+      "resource": "/subscriptions/<subscription-id>/resourcegroups/rg-asl-workload/providers/microsoft.keyvault/vaults/kv-asl-cmcvp"
+    },
+    {
+      "status": "Unhealthy",
+      "recommendation": "Diagnostic logs in Key Vault should be enabled",
+      "resource": "/subscriptions/<subscription-id>/resourcegroups/rg-asl-workload/providers/microsoft.keyvault/vaults/kv-asl-cmcvp"
+    },
+    {
+      "status": "Unhealthy",
+      "recommendation": "Email notification for high severity alerts should be enabled",
+      "resource": "/subscriptions/<subscription-id>"
+    },
+    {
+      "status": "Unhealthy",
+      "recommendation": "Email notification to subscription owner for high severity alerts should be enabled",
+      "resource": "/subscriptions/<subscription-id>"
+    },
+    {
+      "status": "Unhealthy",
+      "recommendation": "Firewall should be enabled on Key Vault",
+      "resource": "/subscriptions/<subscription-id>/resourcegroups/rg-asl-workload/providers/microsoft.keyvault/vaults/kv-asl-cmcvp"
+    },
+    {
+      "status": "Unhealthy",
+      "recommendation": "Guest Configuration extension should be installed on machines",
+      "resource": "/subscriptions/<subscription-id>/resourcegroups/rg-asl-workload/providers/microsoft.compute/virtualmachines/vm-asl-app"
+    },
+    {
+      "status": "Unhealthy",
+      "recommendation": "Key vaults should have deletion protection enabled",
+      "resource": "/subscriptions/<subscription-id>/resourcegroups/rg-asl-workload/providers/microsoft.keyvault/vaults/kv-asl-cmcvp"
+    },
+    {
+      "status": "Unhealthy",
+      "recommendation": "Linux virtual machines should enable Azure Disk Encryption or EncryptionAtHost.",
+      "resource": "/subscriptions/<subscription-id>/resourcegroups/rg-asl-workload/providers/microsoft.compute/virtualmachines/vm-asl-app"
+    },
+    {
+      "status": "Unhealthy",
+      "recommendation": "Machines should be configured to periodically check for missing system updates",
+      "resource": "/subscriptions/<subscription-id>/resourcegroups/rg-asl-workload/providers/microsoft.compute/virtualmachines/vm-asl-app"
+    },
+    {
+      "status": "Unhealthy",
+      "recommendation": "Microsoft Defender CSPM should be enabled",
+      "resource": "/subscriptions/<subscription-id>"
+    },
+    {
+      "status": "Unhealthy",
+      "recommendation": "Microsoft Defender for Key Vault should be enabled",
+      "resource": "/subscriptions/<subscription-id>"
+    },
+    {
+      "status": "Unhealthy",
+      "recommendation": "Microsoft Defender for Resource Manager should be enabled",
+      "resource": "/subscriptions/<subscription-id>"
+    },
+    {
+      "status": "Unhealthy",
+      "recommendation": "Microsoft Defender for Storage plan should be enabled with Malware Scanning and Sensitive Data Threat Detection",
+      "resource": "/subscriptions/<subscription-id>"
+    },
+    {
+      "status": "Unhealthy",
+      "recommendation": "Microsoft Defender for servers should be enabled",
+      "resource": "/subscriptions/<subscription-id>"
+    },
+    {
+      "status": "Unhealthy",
+      "recommendation": "Role-Based Access Control should be used on Azure Keyvault Services (AKV)",
+      "resource": "/subscriptions/<subscription-id>/resourcegroups/rg-asl-workload/providers/microsoft.keyvault/vaults/kv-asl-cmcvp"
+    },
+    {
+      "status": "Unhealthy",
+      "recommendation": "Storage account public access should be disallowed",
+      "resource": "/subscriptions/<subscription-id>/resourcegroups/rg-asl-workload/providers/microsoft.storage/storageaccounts/stasldatacmcvp"
+    },
+    {
+      "status": "Unhealthy",
+      "recommendation": "Storage account should use a private link connection",
+      "resource": "/subscriptions/<subscription-id>/resourcegroups/rg-asl-tfstate/providers/microsoft.storage/storageaccounts/stasltfstateyhlahw"
+    },
+    {
+      "status": "Unhealthy",
+      "recommendation": "Storage account should use a private link connection",
+      "resource": "/subscriptions/<subscription-id>/resourcegroups/rg-asl-workload/providers/microsoft.storage/storageaccounts/stasldatacmcvp"
+    },
+    {
+      "status": "Unhealthy",
+      "recommendation": "Storage accounts should prevent shared key access",
+      "resource": "/subscriptions/<subscription-id>/resourcegroups/rg-asl-workload/providers/microsoft.storage/storageaccounts/stasldatacmcvp"
+    },
+    {
+      "status": "Unhealthy",
+      "recommendation": "Storage accounts should restrict network access using virtual network rules",
+      "resource": "/subscriptions/<subscription-id>/resourcegroups/rg-asl-tfstate/providers/microsoft.storage/storageaccounts/stasltfstateyhlahw"
+    },
+    {
+      "status": "Unhealthy",
+      "recommendation": "Storage accounts should restrict network access using virtual network rules",
+      "resource": "/subscriptions/<subscription-id>/resourcegroups/rg-asl-workload/providers/microsoft.storage/storageaccounts/stasldatacmcvp"
+    },
+    {
+      "status": "Unhealthy",
+      "recommendation": "Subscriptions should have a contact email address for security issues",
+      "resource": "/subscriptions/<subscription-id>"
+    },
+    {
+      "status": "Unhealthy",
+      "recommendation": "Virtual machines and virtual machine scale sets should have encryption at host enabled",
+      "resource": "/subscriptions/<subscription-id>/resourcegroups/rg-asl-workload/providers/microsoft.compute/virtualmachines/vm-asl-app"
+    }
+  ]
+}
