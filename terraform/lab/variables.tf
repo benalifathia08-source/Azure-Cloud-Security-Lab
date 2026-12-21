@@ -21,3 +21,13 @@ variable "vm_size" {
   type        = string
   default     = "Standard_B2ts_v2"
 }
+
+variable "admin_ip" {
+  description = "Public IPv4 address of the admin's laptop, the only address the storage and Key Vault firewalls let in. Set it in local.auto.tfvars, which is never committed."
+  type        = string
+
+  validation {
+    condition     = can(cidrnetmask("${var.admin_ip}/32"))
+    error_message = "admin_ip must be a single IPv4 address, without a mask."
+  }
+}

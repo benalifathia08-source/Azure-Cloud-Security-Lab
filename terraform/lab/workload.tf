@@ -10,25 +10,51 @@ resource "azurerm_resource_group" "workload" {
   tags     = local.tags
 }
 
-# ---------- Storage (PLANTED #1) ----------
+# ---------- Storage (fixed #1) ----------
 resource "azurerm_storage_account" "data" {
+  # checkov:skip=CKV_AZURE_59: the public endpoint stays, but the firewall denies everyone except the admin IP; a private endpoint would need a VPN
+  # checkov:skip=CKV2_AZURE_33: same reason (no private endpoint)
+  # checkov:skip=CKV2_AZURE_1: fake data only; Microsoft-managed encryption keys are enough
+  # checkov:skip=CKV_AZURE_206: fake data only; local redundancy is enough
+  # checkov:skip=CKV_AZURE_33: the queue service is not used
   name                     = "stasldata${local.sfx}"
   resource_group_name      = azurerm_resource_group.workload.name
   location                 = azurerm_resource_group.workload.location
   account_tier             = "Standard"
   account_replication_type = "LRS"
 
-  allow_nested_items_to_be_public = true     # PLANTED #1: containers may be opened to anonymous readers
-  shared_access_key_enabled       = true     # PLANTED #1: account keys (full access) can be used
-  min_tls_version                 = "TLS1_0" # PLANTED #1: old TLS accepted
-  public_network_access_enabled   = true
-  tags                            = local.tags
+  allow_nested_items_to_be_public = false    # no container can ever be opened to anonymous readers
+  shared_access_key_enabled       = false    # Entra ID sign-in only, so there is no key to leak
+  min_tls_version                 = "TLS1_2" # old TLS versions refused
+  https_traffic_only_enabled      = true
+  public_network_access_enabled   = true # needed for the IP rule below
+
+  network_rules {
+    default_action = "Deny"
+    ip_rules       = [var.admin_ip]
+    bypass         = ["AzureServices"]
+  }
+
+  sas_policy {
+    expiration_period = "00.01:00:00" # one hour
+  }
+
+  blob_properties {
+    delete_retention_policy {
+      days = 7
+    }
+    container_delete_retention_policy {
+      days = 7
+    }
+  }
+
+  tags = local.tags
 }
 
 resource "azurerm_storage_container" "reports" {
   name                  = "reports"
   storage_account_id    = azurerm_storage_account.data.id
-  container_access_type = "blob" # PLANTED #1: anyone on the internet can read the files
+  container_access_type = "private"
 }
 
 # The admin (the Terraform runner) reads and writes data with Entra ID, not with account keys.
