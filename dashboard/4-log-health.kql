@@ -1,0 +1,7 @@
+// A log that stops is a blind spot. Quiet logs (nobody read a secret today) also show as old, so this is a reason to look, not an alarm.
+union withsource=Table AzureActivity, AuditLogs, AZKVAuditLogs, StorageBlobLogs
+| summarize Newest = max(TimeGenerated), Records = count() by Table
+| extend Log = case(Table == "AzureActivity", "Azure changes", Table == "AuditLogs", "Users and apps (Entra)", Table == "AZKVAuditLogs", "Key Vault", "Storage")
+| extend Hours = datetime_diff("minute", now(), Newest) / 60.0
+| project Log, Records, ["Last record"] = strcat(round(Hours, 1), " h ago"), State = iff(Hours < 24, "Arriving", "Check")
+| sort by Log asc

@@ -1,0 +1,6 @@
+// MITRE ATT&CK tactics. One incident can belong to two stages, so the bars add up to more than the number of incidents.
+SecurityIncident
+| summarize arg_max(TimeGenerated, *) by IncidentNumber
+| mv-expand Tactic = AdditionalData.tactics to typeof(string)
+| summarize Incidents = count() by Stage = replace_regex(Tactic, @"([a-z])([A-Z])", @"\1 \2")
+| sort by Incidents desc, Stage asc

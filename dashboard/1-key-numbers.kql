@@ -1,0 +1,20 @@
+// Minutes = from the action in the log to the incident. Incidents without an alert record have no start time and are left out of it.
+let Incidents = SecurityIncident
+  | summarize arg_max(TimeGenerated, *) by IncidentNumber
+  | extend AlertId = tostring(AlertIds[0]);
+let Alerts = SecurityAlert
+  | summarize arg_max(TimeGenerated, *) by SystemAlertId
+  | project AlertId = SystemAlertId, StartTime;
+Incidents
+| join kind=leftouter Alerts on AlertId
+| extend Minutes = datetime_diff("second", CreatedTime, StartTime) / 60.0
+| summarize Total = count(), Open = countif(Status != "Closed"), FalseAlarms = countif(Classification == "FalsePositive"), Median = percentile(Minutes, 50), Slowest = max(Minutes)
+| extend Tile = pack_array(
+    pack("Order", 1, "Name", "Incidents", "Value", Total),
+    pack("Order", 2, "Name", "Still open", "Value", Open),
+    pack("Order", 3, "Name", "False alarms", "Value", FalseAlarms),
+    pack("Order", 4, "Name", "Minutes to alert (median)", "Value", round(Median, 1)),
+    pack("Order", 5, "Name", "Minutes to alert (slowest)", "Value", round(Slowest, 1)))
+| mv-expand Tile
+| project Order = toint(Tile.Order), Name = tostring(Tile.Name), Value = todouble(Tile.Value)
+| sort by Order asc

@@ -1,0 +1,10 @@
+let Alerts = SecurityAlert
+  | summarize arg_max(TimeGenerated, *) by SystemAlertId
+  | project AlertId = SystemAlertId, StartTime;
+SecurityIncident
+| summarize arg_max(TimeGenerated, *) by IncidentNumber
+| extend AlertId = tostring(AlertIds[0])
+| join kind=leftouter Alerts on AlertId
+| extend Minutes = datetime_diff("second", CreatedTime, StartTime) / 60.0
+| summarize Incidents = count(), ["Median minutes"] = round(percentile(Minutes, 50), 1), ["False alarms"] = countif(Classification == "FalsePositive") by Rule = Title
+| sort by Incidents desc, Rule asc
