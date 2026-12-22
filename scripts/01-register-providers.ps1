@@ -16,3 +16,13 @@ $providers = @(
   'Microsoft.Logic', 'Microsoft.Web' # the Sentinel playbook (Logic App) and its connection
 )
 foreach ($p in $providers) { az provider register --namespace $p --wait | Out-Null; "$p registered" }
+
+# The VM encrypts its disks on the host. Azure asks every subscription to switch this free feature on once.
+az feature register --namespace Microsoft.Compute --name EncryptionAtHost --only-show-errors | Out-Null
+$deadline = (Get-Date).AddMinutes(20)
+while ((az feature show --namespace Microsoft.Compute --name EncryptionAtHost --query properties.state -o tsv) -ne 'Registered') {
+  if ((Get-Date) -gt $deadline) { throw 'EncryptionAtHost is still not registered after 20 minutes. Run this script again later.' }
+  Start-Sleep -Seconds 15
+}
+az provider register --namespace Microsoft.Compute --wait | Out-Null
+'EncryptionAtHost registered'

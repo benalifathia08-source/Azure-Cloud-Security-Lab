@@ -109,11 +109,12 @@ the last 5 minutes of events would miss them.
   - D06 misses slow reading: fewer than 10 secrets in 15 minutes.
   - D07 misses access that comes through a group.
 - No logs from inside the VM are collected.
-- The setup steps below were not yet tested on a second, empty subscription.
+- The setup steps below were rehearsed from a fresh copy up to `terraform plan` (55 resources), but not yet built on an empty subscription.
 
 ## Run it yourself
 
-You need an Azure subscription, Terraform, the Azure CLI and Python 3.12 (`pip install -r requirements.txt`). **Use an empty test subscription: v0 is insecure on purpose.**
+You need an Azure subscription where you are **Owner** and **Global Administrator**, Terraform, the Azure CLI and Python 3.12
+(`pip install -r requirements.txt`). **Use an empty test subscription: v0 is insecure on purpose.**
 Check prices first; the log workspace stops at 0.5 GB per day to limit the cost.
 
 ```powershell
@@ -122,8 +123,9 @@ az login
 .\scripts\01-register-providers.ps1
 terraform -chdir=terraform/bootstrap init
 terraform -chdir=terraform/bootstrap apply
-# put the storage name from the output into terraform/lab/versions.tf,
-# and your IP and SSH public key into terraform/lab/local.auto.tfvars
+# 1. put the storage name from the output into terraform/lab/versions.tf
+# 2. copy terraform/lab/local.auto.tfvars.example to local.auto.tfvars, and fill in your IP and SSH public key
+# 3. wait about 5 minutes: your new access to the state storage needs time to become active
 terraform -chdir=terraform/lab init
 terraform -chdir=terraform/lab apply
 
@@ -132,6 +134,7 @@ python tests/simulate.py harmless      # then: python tests/collect.py harmless
 python tests/simulate.py attack        # then: python tests/collect.py attack
 python tests/simulate.py cleanup
 terraform -chdir=terraform/lab destroy
+terraform -chdir=terraform/bootstrap destroy    # last, it holds the state of the lab
 ```
 
 ## Folders

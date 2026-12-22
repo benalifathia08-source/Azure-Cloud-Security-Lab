@@ -1,0 +1,2 @@
+admin_ip             = "203.0.113.10"           # your public IPv4 address
+admin_ssh_public_key = "ssh-ed25519 AAAA... you" # content of your .pub file, never the private key

@@ -25,12 +25,18 @@ $ErrorActionPreference = 'Stop'
 $sub = az account show --query id -o tsv
 if (-not $sub) { throw 'Not signed in. Run az login first.' }
 
+# Azure refuses a budget that starts in a past month, so it starts with the current one.
+$now   = [DateTime]::UtcNow
+$inv   = [Globalization.CultureInfo]::InvariantCulture
+$start = $now.ToString('yyyy-MM', $inv) + '-01T00:00:00Z'
+$end   = $now.AddYears(1).ToString('yyyy-MM', $inv) + '-01T00:00:00Z'
+
 $body = @{
     properties = @{
         category   = 'Cost'
         amount     = $Amount
         timeGrain  = 'Monthly'
-        timePeriod = @{ startDate = '2026-12-01T00:00:00Z'; endDate = '2027-12-31T00:00:00Z' }
+        timePeriod = @{ startDate = $start; endDate = $end }
         notifications = @{
             actual_5usd   = @{ enabled = $true; operator = 'GreaterThanOrEqualTo'; threshold = 33;  thresholdType = 'Actual';     contactEmails = @($Email) }
             actual_15usd  = @{ enabled = $true; operator = 'GreaterThanOrEqualTo'; threshold = 100; thresholdType = 'Actual';     contactEmails = @($Email) }
