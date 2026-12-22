@@ -1,6 +1,6 @@
 # -----------------------------------------------------------------------------
-# Workload (M2, version v0): storage, Key Vault, a small Linux VM and its identity.
-# Lines marked "PLANTED #n" are deliberate mistakes; M3 fixes each one in its own commit.
+# Workload (v1, hardened): storage, Key Vault, a small Linux VM and its identity.
+# "fixed #n" marks where a planted mistake of v0 (git tag v0) was corrected.
 # Everything here holds fake data only.
 # -----------------------------------------------------------------------------
 
@@ -133,7 +133,9 @@ resource "azurerm_role_assignment" "vm_read_reports" {
   principal_id         = azurerm_user_assigned_identity.vm.principal_id
 }
 
-# ---------- Network + VM (PLANTED #3) ----------
+# ---------- Network + VM (fixed #3) ----------
+# No public IP and no inbound rule: the VM can't be reached from the internet at all.
+# Admin work goes through Azure Run Command, which needs an Azure role and is recorded in the Activity log.
 resource "azurerm_virtual_network" "main" {
   name                = "vnet-${var.prefix}"
   resource_group_name = azurerm_resource_group.workload.name
@@ -154,33 +156,15 @@ resource "azurerm_network_security_group" "vm" {
   resource_group_name = azurerm_resource_group.workload.name
   location            = azurerm_resource_group.workload.location
 
-  security_rule {
-    name                       = "allow-ssh-any"
-    priority                   = 100
-    direction                  = "Inbound"
-    access                     = "Allow"
-    protocol                   = "Tcp"
-    source_port_range          = "*"
-    destination_port_range     = "22"
-    source_address_prefix      = "*" # PLANTED #3: SSH open to the whole internet
-    destination_address_prefix = "*"
-  }
-
-  tags = local.tags
+  # No rule on purpose: Azure's built-in rules already deny everything coming from the internet.
+  # The empty list must be written out: if the blocks are only deleted from the code, Terraform keeps the old rules.
+  security_rule = []
+  tags          = local.tags
 }
 
 resource "azurerm_subnet_network_security_group_association" "vm" {
   subnet_id                 = azurerm_subnet.vm.id
   network_security_group_id = azurerm_network_security_group.vm.id
-}
-
-resource "azurerm_public_ip" "vm" {
-  name                = "pip-${var.prefix}-vm" # PLANTED #3: VM directly on the internet
-  resource_group_name = azurerm_resource_group.workload.name
-  location            = azurerm_resource_group.workload.location
-  allocation_method   = "Static"
-  sku                 = "Standard"
-  tags                = local.tags
 }
 
 resource "azurerm_network_interface" "vm" {
@@ -192,19 +176,13 @@ resource "azurerm_network_interface" "vm" {
     name                          = "primary"
     subnet_id                     = azurerm_subnet.vm.id
     private_ip_address_allocation = "Dynamic"
-    public_ip_address_id          = azurerm_public_ip.vm.id
   }
 
   tags = local.tags
 }
 
-resource "random_password" "vm_admin" {
-  length           = 32
-  special          = true
-  override_special = "!#%*-_=+"
-}
-
 resource "azurerm_linux_virtual_machine" "app" {
+  # checkov:skip=CKV_AZURE_50: extensions stay allowed because the Azure Monitor Agent (security logs) is one
   name                  = "vm-${var.prefix}-app"
   resource_group_name   = azurerm_resource_group.workload.name
   location              = azurerm_resource_group.workload.location
@@ -212,8 +190,12 @@ resource "azurerm_linux_virtual_machine" "app" {
   network_interface_ids = [azurerm_network_interface.vm.id]
 
   admin_username                  = "labadmin"
-  admin_password                  = random_password.vm_admin.result
-  disable_password_authentication = false # PLANTED #3: password login allowed
+  disable_password_authentication = true # SSH keys only
+
+  admin_ssh_key {
+    username   = "labadmin"
+    public_key = var.admin_ssh_public_key
+  }
 
   identity {
     type         = "UserAssigned"
@@ -257,13 +239,11 @@ resource "azurerm_monitor_diagnostic_setting" "key_vault" {
   enabled_log { category = "AuditEvent" }
 }
 
-output "v0_summary" {
+output "lab_summary" {
   value = {
     storage_account = azurerm_storage_account.data.name
-    public_blob_url = "${azurerm_storage_account.data.primary_blob_endpoint}${azurerm_storage_container.reports.name}/${azurerm_storage_blob.fake_report.name}"
     key_vault       = azurerm_key_vault.main.name
     vm_name         = azurerm_linux_virtual_machine.app.name
-    vm_public_ip    = azurerm_public_ip.vm.ip_address
     log_workspace   = azurerm_log_analytics_workspace.main.name
   }
 }

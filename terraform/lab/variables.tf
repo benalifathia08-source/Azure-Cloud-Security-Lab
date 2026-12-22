@@ -31,3 +31,8 @@ variable "admin_ip" {
     error_message = "admin_ip must be a single IPv4 address, without a mask."
   }
 }
+
+variable "admin_ssh_public_key" {
+  description = "Public half of the admin SSH key for the VM. Set it in local.auto.tfvars. The private half never leaves the laptop."
+  type        = string
+}
