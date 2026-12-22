@@ -40,7 +40,7 @@ resource "azuread_group" "analysts" {
   members          = [azuread_user.analyst.object_id]
 }
 
-# PLANTED #5: an app registration that authenticates with a long-lived client secret.
+# Fixed #5: the app has no secret at all (see the federated credential below).
 resource "azuread_application" "reporting" {
   display_name = "app-${var.prefix}-reporting"
   owners       = [data.azurerm_client_config.current.object_id]
@@ -51,8 +51,13 @@ resource "azuread_service_principal" "reporting" {
   owners    = [data.azurerm_client_config.current.object_id]
 }
 
-resource "azuread_application_password" "reporting" {
+# The app trusts tokens of the VM's managed identity instead of a password.
+# Azure issues and renews those tokens, so there is nothing to store, leak or rotate.
+resource "azuread_application_federated_identity_credential" "reporting" {
   application_id = azuread_application.reporting.id
-  display_name   = "v0-long-lived-secret"
-  end_date       = "2028-12-17T00:00:00Z" # PLANTED #5: valid for 2 years
+  display_name   = "trust-vm-identity"
+  description    = "The lab VM signs in as this app without a secret"
+  issuer         = "https://login.microsoftonline.com/${data.azurerm_client_config.current.tenant_id}/v2.0"
+  subject        = azurerm_user_assigned_identity.vm.principal_id
+  audiences      = ["api://AzureADTokenExchange"]
 }
