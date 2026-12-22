@@ -100,8 +100,8 @@ resource "azurerm_resource_group_template_deployment" "checklist" {
       }
     ]
     outputs = {
-      workflowId  = { type = "string", value = "[resourceId('Microsoft.Logic/workflows', 'pb-${var.prefix}-checklist')]" }
-      principalId = { type = "string", value = "[reference(resourceId('Microsoft.Logic/workflows', 'pb-${var.prefix}-checklist'), '2019-05-01', 'Full').identity.principalId]" }
+      workflowId  = { type = "String", value = "[resourceId('Microsoft.Logic/workflows', 'pb-${var.prefix}-checklist')]" }
+      principalId = { type = "String", value = "[reference(resourceId('Microsoft.Logic/workflows', 'pb-${var.prefix}-checklist'), '2019-05-01', 'Full').identity.principalId]" }
     }
   })
 }

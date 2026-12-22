@@ -1,7 +1,7 @@
 {
   "tool": "scripts/live_checks.py",
   "version": "v1",
-  "taken_utc": "2026-12-22T12:23:18+00:00",
+  "taken_utc": "2026-12-22T13:21:46+00:00",
   "safe": 7,
   "total": 7,
   "checks": [
@@ -68,8 +68,8 @@
       "facts": {
         "storage_log_exports": 1,
         "key_vault_log_exports": 1,
-        "storage_records_last_24h": 57,
-        "key_vault_records_last_24h": 40
+        "storage_records_last_24h": 78,
+        "key_vault_records_last_24h": 60
       }
     }
   ]

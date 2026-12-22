@@ -2,6 +2,7 @@
 
 Usage: python tests/simulate.py harmless          (add rule IDs to replay only some, e.g. harmless D06)
        python tests/simulate.py attack
+       python tests/simulate.py check       lists anything a test left behind (also runs after every test)
        python tests/simulate.py cleanup     deletes the throwaway resource group
 
 Safety: risky settings are only put on throwaway resources that nothing uses, or are undone seconds later.
@@ -31,6 +32,18 @@ def do(method, url, body=None, resource=ARM, ok=(200, 201, 202, 204)):
     if status not in ok:
         raise RuntimeError(f"{method} HTTP {status}: {redact(str(data))[:300]}")
     return data
+
+
+def undo(method, url, body=None, resource=ARM, minutes=10):
+    """Take a test action back. Keeps trying when the connection drops (that happened on 2026-12-22)."""
+    end = time.time() + minutes * 60
+    while True:
+        try:
+            return do(method, url, body, resource, ok=(200, 202, 204, 404))
+        except (OSError, RuntimeError):  # OSError covers every network error
+            if time.time() > end:
+                raise
+            time.sleep(10)
 
 
 def wait_until(url, value, path, seconds=180):
@@ -83,7 +96,7 @@ def grant(scope, role, who, kind="User"):
     try:
         do("PUT", url, {"properties": {"roleDefinitionId": f"/providers/Microsoft.Authorization/roleDefinitions/{role}", "principalId": who, "principalType": kind}})
     finally:
-        do("DELETE", url)
+        undo("DELETE", url)
 
 
 def nsg_rule(n, source):
@@ -93,7 +106,7 @@ def nsg_rule(n, source):
                                        "destinationPortRange": "22", "sourceAddressPrefix": source, "destinationAddressPrefix": "*"}})
         wait_until(url, "Succeeded", ("properties", "provisioningState"))
     finally:
-        do("DELETE", url)
+        undo("DELETE", url)
 
 
 def diag(n):
@@ -113,20 +126,59 @@ def entra_role(n, template):
         do("POST", f"{G}/directoryRoles/{role['id']}/members/$ref", {"@odata.id": f"{G}/directoryObjects/{n['analyst']}"}, GRAPH)
         time.sleep(5)
     finally:
-        do("DELETE", f"{G}/directoryRoles/{role['id']}/members/{n['analyst']}/$ref", resource=GRAPH)
+        undo("DELETE", f"{G}/directoryRoles/{role['id']}/members/{n['analyst']}/$ref", resource=GRAPH)
 
 
 def app_permission(n, value):
     role = next(r["id"] for r in n["graph_sp"]["appRoles"] if r["value"] == value)
+    try:
+        do("POST", f"{G}/servicePrincipals/{n['sp']}/appRoleAssignments", {"principalId": n["sp"], "resourceId": n["graph_sp"]["id"], "appRoleId": role}, GRAPH)
+    finally:
+        remove_app_permissions(n)
+
+
+def remove_app_permissions(n):
+    """The lab app has no Graph permission of its own (fix 6), so everything found here comes from a test."""
     url = f"{G}/servicePrincipals/{n['sp']}/appRoleAssignments"
-    made = do("POST", url, {"principalId": n["sp"], "resourceId": n["graph_sp"]["id"], "appRoleId": role}, GRAPH)
-    do("DELETE", f"{url}/{made['id']}", resource=GRAPH)
+    for made in undo("GET", url, resource=GRAPH)["value"]:
+        undo("DELETE", f"{url}/{made['id']}", resource=GRAPH)
 
 
 def app_secret(n):
-    key = do("POST", f"{G}/applications/{n['app']}/addPassword", {"passwordCredential": {"displayName": "attack-test"}}, GRAPH)["keyId"]
-    time.sleep(5)
-    do("POST", f"{G}/applications/{n['app']}/removePassword", {"keyId": key}, GRAPH)
+    try:
+        do("POST", f"{G}/applications/{n['app']}/addPassword", {"passwordCredential": {"displayName": "attack-test"}}, GRAPH)
+        time.sleep(5)
+    finally:
+        remove_test_passwords(n)
+
+
+def remove_test_passwords(n):
+    """Found by name, so this also works when the answer with the key ID never arrived."""
+    for p in undo("GET", f"{G}/applications/{n['app']}", resource=GRAPH)["passwordCredentials"]:
+        if p["displayName"] == "attack-test":
+            undo("POST", f"{G}/applications/{n['app']}/removePassword", {"keyId": p["keyId"]}, GRAPH)
+
+
+def leftovers(n):
+    """Everything a test may have left behind; an empty list means clean."""
+    found = []
+    for r in undo("GET", sub_path("/providers/Microsoft.Authorization/roleAssignments", "2022-04-01"))["value"]:
+        p = r["properties"]
+        if p["principalId"] == n["analyst"] or (p["principalId"] == n["me"] and p["roleDefinitionId"].endswith(KV_READER)):
+            found.append("Azure role on " + redact(p["scope"]))
+    found += ["Entra role " + r["displayName"] for r in undo("GET", f"{G}/users/{n['analyst']}/memberOf/microsoft.graph.directoryRole", resource=GRAPH)["value"]]
+    found += ["app permission" for _ in undo("GET", f"{G}/servicePrincipals/{n['sp']}/appRoleAssignments", resource=GRAPH)["value"]]
+    found += ["app password" for p in undo("GET", f"{G}/applications/{n['app']}", resource=GRAPH)["passwordCredentials"] if p["displayName"] == "attack-test"]
+    view = undo("GET", f"{ARM}{n['vm']}/instanceView?api-version=2024-07-01")
+    if not any(s.get("code") == "PowerState/deallocated" for s in view.get("statuses", [])):
+        found.append("VM still on")
+    return found
+
+
+def edit_app(n):
+    do("PATCH", f"{G}/applications/{n['app']}", {"description": f"Lab reporting app, reviewed {datetime.date.today()}"}, GRAPH)
+    # caused a false alarm on 2026-12-22; a new name each time, deleted with the throwaway group
+    do("PUT", f"{ARM}{n['test_rg']}/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-asl-test-{uuid.uuid4().hex[:6]}?api-version=2023-01-31", {"location": "swedencentral"})
 
 
 def vm_power(n, action, state):
@@ -164,7 +216,7 @@ HARMLESS = {
     "D05": ("Tag changed on a storage account", lambda n: do("PATCH", f"{ARM}{n['storage']}?api-version=2023-05-01", {"tags": {"reviewed": "yes"}})),
     "D06": ("A secret is read twice", lambda n: read_secret(n, 2)),
     "D07": ("An admin gives ANOTHER user a Key Vault role", lambda n: grant(n["vault_id"], KV_READER, n["analyst"])),
-    "D08": ("App description edited", lambda n: do("PATCH", f"{G}/applications/{n['app']}", {"description": f"Lab reporting app, reviewed {datetime.date.today()}"}, GRAPH)),
+    "D08": ("App description edited, and a managed identity created", edit_app),
     "D09": ("User added to the low-risk Reports Reader role", lambda n: entra_role(n, REPORTS_READER)),
     "D10": ("App gets the low-risk Reports.Read.All permission", lambda n: app_permission(n, "Reports.Read.All")),
 }
@@ -186,6 +238,10 @@ def main(phase, only=()):
     for resource in (ARM, GRAPH, VAULT):
         token(resource)
     n = names()
+    if phase == "check":
+        left = leftovers(n)
+        print("left behind:", left or "nothing")
+        return 1 if left else 0
     if phase == "cleanup":
         print("deleting", TEST_RG)
         do("DELETE", f"{ARM}{n['test_rg']}?api-version=2022-09-01")
@@ -210,12 +266,15 @@ def main(phase, only=()):
         rows = sorted(kept + rows, key=lambda r: r["rule"])
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(rows, indent=2) + "\n", encoding="utf-8", newline="\n")
-    for r in rows:
+    for r in [r for r in rows if not only or r["rule"] in only]:
         print(r["rule"], "played" if r["played"] else "FAILED", "-", r["action"], r.get("error", ""))
-    return 0 if all(r["played"] for r in rows) else 1
+    time.sleep(15)  # Entra needs a moment to show a removal
+    left = leftovers(n)
+    print("left behind:", left or "nothing")
+    return 0 if all(r["played"] for r in rows) and not left else 1
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 2 or sys.argv[1] not in ("harmless", "attack", "cleanup"):
+    if len(sys.argv) < 2 or sys.argv[1] not in ("harmless", "attack", "cleanup", "check"):
         raise SystemExit(__doc__)
     sys.exit(main(sys.argv[1], sys.argv[2:]))
