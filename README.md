@@ -81,7 +81,9 @@ the last 5 minutes of events would miss them.
 
 - **[Playbook](terraform/lab/playbook.tf):** writes a checklist into each new incident. It has no password, may only touch incidents in this
   workspace, and takes no action by itself: blocking someone stays a human decision.
-- **[Incident report](docs/incidents/INC-007-owner-granted.md):** my investigation of the most serious alert, from timeline to verdict.
+- **Two incident reports**, from timeline to verdict:
+  - [Owner role given to a normal user](docs/incidents/INC-007-owner-granted.md), the most serious alert
+  - [Storage logs changed to hide deletions](docs/incidents/INC-033-log-export-reduced.md): was something deleted while the log was blind?
 
 ## What went wrong, and what I learned
 
@@ -142,6 +144,10 @@ terraform -chdir=terraform/lab destroy
 | [`tests/`](tests) | Attack and harmless actions, and the scripts that score the rules |
 | [`scripts/`](scripts) | Live checks, scan reports, budget alert |
 | [`results/`](results) | Raw results before (`v0`), after (`v1`) and from the detection tests |
-| [`docs/`](docs) | Incident report and screenshots |
+| [`docs/`](docs) | Incident reports and screenshots |
 
 GitHub Actions checks every change with `terraform validate`, TFLint and Checkov. It has no access to Azure.
+
+## License
+
+[MIT](LICENSE)

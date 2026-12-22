@@ -14,7 +14,7 @@ response: # written into the incident by the playbook
   - "Turn the log export back on first: you are blind until then."
   - "Check that new records really arrive in the table."
   - "Ask the caller whether this was planned maintenance."
-  - "Review the caller's actions just before and after the deletion."
+  - "Review what the caller did just before and after. For storage, also check the metrics and soft-deleted files: they do not depend on the log."
 query: |
   // The exports this lab depends on. An edit must keep all of these categories.
   let Baseline = datatable(Setting: string, Needed: dynamic) [
