@@ -38,7 +38,8 @@ SEEN = {
 
 
 def when(text):
-    return datetime.datetime.fromisoformat(text.replace("Z", "+00:00")[:26].rstrip("+") + "+00:00" if "." in text else text.replace("Z", "+00:00"))
+    whole = text.replace("Z", "").split("+")[0].split(".")[0]  # whole seconds are precise enough
+    return datetime.datetime.fromisoformat(whole).replace(tzinfo=datetime.timezone.utc)
 
 
 def main(phase, minutes, only=()):
@@ -55,8 +56,13 @@ def main(phase, minutes, only=()):
             if row["n"]:
                 logs[rule] = when(row["arrived"])
         alerts = {}
-        for a in kql(f'SecurityAlert | where TimeGenerated >= datetime({begin}) | where AlertName matches regex "^D[0-9]{{2}} " '
-                     "| summarize alerts = dcount(SystemAlertId), first_seen = min(ingestion_time()) by rule = substring(AlertName, 0, 3)"):
+        # Alerts are counted from the alert table AND from the incidents. On 2026-12-22 one alert (D08) had an incident,
+        # which is what an analyst sees, but its row never reached the alert table.
+        for a in kql(f"""union
+              (SecurityAlert | where TimeGenerated >= datetime({begin}) | project Name = AlertName, Id = tostring(SystemAlertId), Seen = ingestion_time(), Source = "alert"),
+              (SecurityIncident | where CreatedTime >= datetime({begin}) | mv-expand A = AlertIds to typeof(string) | project Name = Title, Id = A, Seen = CreatedTime, Source = "incident")
+            | where Name matches regex "^D[0-9]{{2}} "
+            | summarize alerts = dcount(Id), first_seen = min(Seen), sources = make_set(Source) by rule = substring(Name, 0, 3)"""):
             alerts[a["rule"]] = a
         now = datetime.datetime.now(datetime.timezone.utc)
         print(now.strftime("%H:%M:%S"), f"logs {len(logs)}/{len(actions)}, alerts {sorted(alerts)}", flush=True)
@@ -80,6 +86,8 @@ def main(phase, minutes, only=()):
             verdict = "FAIL" if got else ("PASS" if quiet else "INCONCLUSIVE (log not seen in time)")
         rows.append({"rule": rule, "action": a["action"], "log_seen": rule in logs, "alerts": got["alerts"] if got else 0, "verdict": verdict})
         if phase == "attack" and got:
+            rows[-1]["incident_opened"] = "incident" in got["sources"]
+            rows[-1]["in_alert_table"] = "alert" in got["sources"]
             rows[-1]["minutes_to_alert"] = round((when(got["first_seen"]) - when(a["started_utc"])).total_seconds() / 60, 1)
     if only:  # keep the verdicts of the rules that were not replayed
         old = json.loads((folder / f"{phase}-results.json").read_text(encoding="utf-8"))["rules"]

@@ -8,7 +8,7 @@
     "failed": 0,
     "skipped": 17,
     "parsing_errors": 0,
-    "resource_count": 39,
+    "resource_count": 40,
     "checkov_version": "3.2.445"
   }
 }
