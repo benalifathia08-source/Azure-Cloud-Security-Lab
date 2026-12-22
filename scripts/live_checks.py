@@ -9,6 +9,7 @@ import pathlib
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
+from check_rules import kql
 from azlab import GRAPH, RG, account, call, redact, sub_path, token, ARM
 
 WL = f"/resourceGroups/{RG}/providers"
@@ -94,6 +95,9 @@ def data_logs():
         if status != 200:
             raise RuntimeError(f"HTTP {status} for {name} diagnostic settings")
         counts[f"{name}_log_exports"] = len(d["value"])
+    # An export can exist and still deliver nothing, so also check that records really arrive.
+    for name, table in (("storage", "StorageBlobLogs"), ("key_vault", "AZKVAuditLogs")):
+        counts[f"{name}_records_last_24h"] = kql(f"{table} | where TimeGenerated > ago(24h) | count")[0]["Count"]
     return counts, all(counts.values())
 
 

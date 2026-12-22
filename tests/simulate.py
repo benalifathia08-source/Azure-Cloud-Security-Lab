@@ -1,6 +1,6 @@
 """Plays 10 harmless actions or 10 attacks against OUR OWN lab, one per detection rule.
 
-Usage: python tests/simulate.py harmless
+Usage: python tests/simulate.py harmless          (add rule IDs to replay only some, e.g. harmless D06)
        python tests/simulate.py attack
        python tests/simulate.py cleanup     deletes the throwaway resource group
 
@@ -182,7 +182,7 @@ ATTACK = {
 }
 
 
-def main(phase):
+def main(phase, only=()):
     for resource in (ARM, GRAPH, VAULT):
         token(resource)
     n = names()
@@ -202,8 +202,12 @@ def main(phase):
             return {"rule": rule, "action": what, "started_utc": started, "played": False, "error": redact(str(e))}
 
     with ThreadPoolExecutor(5) as pool:
-        rows = list(pool.map(play, (HARMLESS if phase == "harmless" else ATTACK).items()))
+        chosen = HARMLESS if phase == "harmless" else ATTACK
+        rows = list(pool.map(play, [i for i in chosen.items() if not only or i[0] in only]))
     path = pathlib.Path("results/detections") / f"{phase}-actions.json"
+    if only and path.exists():  # keep the other rules' records
+        kept = [r for r in json.loads(path.read_text(encoding="utf-8")) if r["rule"] not in only]
+        rows = sorted(kept + rows, key=lambda r: r["rule"])
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(rows, indent=2) + "\n", encoding="utf-8", newline="\n")
     for r in rows:
@@ -212,6 +216,6 @@ def main(phase):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2 or sys.argv[1] not in ("harmless", "attack", "cleanup"):
+    if len(sys.argv) < 2 or sys.argv[1] not in ("harmless", "attack", "cleanup"):
         raise SystemExit(__doc__)
-    sys.exit(main(sys.argv[1]))
+    sys.exit(main(sys.argv[1], sys.argv[2:]))

@@ -32,7 +32,7 @@
   {
     "rule": "D06",
     "action": "A secret is read twice",
-    "started_utc": "2026-12-22T00:18:21+00:00",
+    "started_utc": "2026-12-22T11:15:36+00:00",
     "played": true
   },
   {

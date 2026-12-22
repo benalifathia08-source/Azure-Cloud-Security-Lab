@@ -1,6 +1,6 @@
 """Waits for the logs and alerts of the last simulation and writes the verdict for each rule.
 
-Usage: python tests/collect.py harmless|attack [max minutes, default 45]
+Usage: python tests/collect.py harmless|attack [max minutes, default 45] [rule IDs, default all]
 
 harmless: PASS = the action reached the logs AND no alert came, at least 12 minutes after the last log arrived.
 attack:   PASS = an alert came. Time to alert = from the start of the attack to the alert in the workspace.
@@ -41,9 +41,10 @@ def when(text):
     return datetime.datetime.fromisoformat(text.replace("Z", "+00:00")[:26].rstrip("+") + "+00:00" if "." in text else text.replace("Z", "+00:00"))
 
 
-def main(phase, minutes):
+def main(phase, minutes, only=()):
     folder = pathlib.Path("results/detections")
     actions = {a["rule"]: a for a in json.loads((folder / f"{phase}-actions.json").read_text(encoding="utf-8"))}
+    everything, actions = actions, {k: v for k, v in actions.items() if not only or k in only}
     begin = min(a["started_utc"] for a in actions.values())
     stop = time.time() + minutes * 60
     while True:
@@ -80,7 +81,10 @@ def main(phase, minutes):
         rows.append({"rule": rule, "action": a["action"], "log_seen": rule in logs, "alerts": got["alerts"] if got else 0, "verdict": verdict})
         if phase == "attack" and got:
             rows[-1]["minutes_to_alert"] = round((when(got["first_seen"]) - when(a["started_utc"])).total_seconds() / 60, 1)
-    out = {"phase": phase, "started_utc": begin, "passed": sum(r["verdict"] == "PASS" for r in rows), "total": len(rows), "rules": rows}
+    if only:  # keep the verdicts of the rules that were not replayed
+        old = json.loads((folder / f"{phase}-results.json").read_text(encoding="utf-8"))["rules"]
+        rows = sorted([r for r in old if r["rule"] not in only] + rows, key=lambda r: r["rule"])
+    out = {"phase": phase, "started_utc": min(a["started_utc"] for a in everything.values()), "passed": sum(r["verdict"] == "PASS" for r in rows), "total": len(rows), "rules": rows}
     (folder / f"{phase}-results.json").write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8", newline="\n")
     for r in rows:
         print(r["rule"], r["verdict"], f"alerts={r['alerts']}", f"{r.get('minutes_to_alert', '')}", "-", r["action"])
@@ -88,4 +92,4 @@ def main(phase, minutes):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 45)
+    main(sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 45, sys.argv[3:])

@@ -1,0 +1,78 @@
+{
+  "phase": "harmless",
+  "started_utc": "2026-12-22T00:18:20+00:00",
+  "passed": 9,
+  "total": 10,
+  "rules": [
+    {
+      "rule": "D01",
+      "action": "Reader role on one test resource group",
+      "log_seen": true,
+      "alerts": 0,
+      "verdict": "PASS"
+    },
+    {
+      "rule": "D02",
+      "action": "A log export is ADDED",
+      "log_seen": true,
+      "alerts": 0,
+      "verdict": "PASS"
+    },
+    {
+      "rule": "D03",
+      "action": "SSH allowed from the private network only",
+      "log_seen": true,
+      "alerts": 0,
+      "verdict": "PASS"
+    },
+    {
+      "rule": "D04",
+      "action": "VM switched on and off, no command",
+      "log_seen": true,
+      "alerts": 0,
+      "verdict": "PASS"
+    },
+    {
+      "rule": "D05",
+      "action": "Tag changed on a storage account",
+      "log_seen": true,
+      "alerts": 0,
+      "verdict": "PASS"
+    },
+    {
+      "rule": "D06",
+      "action": "A secret is read twice",
+      "log_seen": false,
+      "alerts": 0,
+      "verdict": "INCONCLUSIVE (log not seen in time)"
+    },
+    {
+      "rule": "D07",
+      "action": "An admin gives ANOTHER user a Key Vault role",
+      "log_seen": true,
+      "alerts": 0,
+      "verdict": "PASS"
+    },
+    {
+      "rule": "D08",
+      "action": "App description edited",
+      "log_seen": true,
+      "alerts": 0,
+      "verdict": "PASS"
+    },
+    {
+      "rule": "D09",
+      "action": "User added to the low-risk Reports Reader role",
+      "log_seen": true,
+      "alerts": 0,
+      "verdict": "PASS"
+    },
+    {
+      "rule": "D10",
+      "action": "App gets the low-risk Reports.Read.All permission",
+      "log_seen": true,
+      "alerts": 0,
+      "verdict": "PASS"
+    }
+  ]
+}
