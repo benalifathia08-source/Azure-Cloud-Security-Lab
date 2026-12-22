@@ -12,7 +12,8 @@ resource "random_password" "user" {
   override_special = "!#%*-_=+"
 }
 
-# PLANTED #6: an everyday account with standing Owner on the whole subscription.
+# Fixed #6: the everyday account can look, but not change anything.
+# Admin work is done with the separate lab-owner account only.
 resource "azuread_user" "ops" {
   user_principal_name   = "lab-ops-admin@${local.domain}"
   display_name          = "Lab Ops Admin"
@@ -20,9 +21,9 @@ resource "azuread_user" "ops" {
   force_password_change = true
 }
 
-resource "azurerm_role_assignment" "ops_owner" {
+resource "azurerm_role_assignment" "ops_reader" {
   scope                = data.azurerm_subscription.current.id
-  role_definition_name = "Owner" # PLANTED #6
+  role_definition_name = "Reader"
   principal_id         = azuread_user.ops.object_id
 }
 
