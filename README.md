@@ -26,7 +26,7 @@ Everything is code: Terraform for Azure, KQL for the detections, Python for the 
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TB
     A[Attack script<br/>10 attacks, 10 harmless actions] --> B[Azure lab<br/>storage, Key Vault, VM, Entra ID]
     B -->|change, identity and access logs| C[Log Analytics]
     C --> D[Microsoft Sentinel<br/>10 KQL rules]
