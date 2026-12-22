@@ -1,0 +1,217 @@
+"""Plays 10 harmless actions or 10 attacks against OUR OWN lab, one per detection rule.
+
+Usage: python tests/simulate.py harmless
+       python tests/simulate.py attack
+       python tests/simulate.py cleanup     deletes the throwaway resource group
+
+Safety: risky settings are only put on throwaway resources that nothing uses, or are undone seconds later.
+Secrets returned by Azure are never printed or saved.
+"""
+import datetime
+import json
+import pathlib
+import sys
+import time
+import uuid
+from concurrent.futures import ThreadPoolExecutor
+
+sys.path.insert(0, str(pathlib.Path(__file__).parent.parent / "scripts"))
+from azlab import ARM, GRAPH, RG, account, call, redact, sub_path, token  # noqa: E402
+
+TEST_RG = "rg-asl-test"
+G = f"{GRAPH}/v1.0"
+VAULT = "https://vault.azure.net"
+OWNER, READER, KV_READER = "8e3af657-a8ff-443c-a75c-2fe8c4bcb635", "acdd72a7-3385-48ef-bd42-f606fba81ae7", "21090545-7ca7-4776-b22c-e363652d74d2"
+APP_ADMIN, REPORTS_READER = "9b895d92-2cd3-44c7-9d02-a6ac2d5ea5c3", "4a5d8f65-41da-4de4-8968-e035b65339cf"
+GRAPH_APP = "00000003-0000-0000-c000-000000000000"
+
+
+def do(method, url, body=None, resource=ARM, ok=(200, 201, 202, 204)):
+    status, data = call(url, resource, method, body)
+    if status not in ok:
+        raise RuntimeError(f"{method} HTTP {status}: {redact(str(data))[:300]}")
+    return data
+
+
+def wait_until(url, value, path, seconds=180):
+    end = time.time() + seconds
+    while time.time() < end:
+        data = call(url)[1]
+        for key in path:
+            data = data.get(key, {}) if isinstance(data, dict) else {}
+        if data == value:
+            return
+        time.sleep(4)
+    raise RuntimeError(f"timed out waiting for {value}")
+
+
+def graph_one(path):
+    return do("GET", G + path, resource=GRAPH)["value"][0]
+
+
+def names():
+    """Look up the lab's own objects once."""
+    sub = account()["id"]
+    rg = f"/subscriptions/{sub}/resourceGroups"
+    vault = do("GET", sub_path(f"/resourceGroups/{RG}/providers/Microsoft.KeyVault/vaults", "2023-07-01"))["value"][0]
+    app = graph_one("/applications?$filter=displayName eq 'app-asl-reporting'".replace(" ", "%20"))
+    return {"sub": f"/subscriptions/{sub}", "test_rg": f"{rg}/{TEST_RG}", "vault_id": vault["id"], "vault_url": vault["properties"]["vaultUri"].rstrip("/"),
+            "vm": f"{rg}/{RG}/providers/Microsoft.Compute/virtualMachines/vm-asl-app",
+            "law": f"{rg}/rg-asl-monitor/providers/Microsoft.OperationalInsights/workspaces/law-asl-cmcvp",
+            "nsg": f"{rg}/{TEST_RG}/providers/Microsoft.Network/networkSecurityGroups/nsg-asl-test",
+            "storage": f"{rg}/{TEST_RG}/providers/Microsoft.Storage/storageAccounts/stasltest{sub[:8]}",
+            "me": do("GET", f"{G}/me?$select=id", resource=GRAPH)["id"], "app": app["id"],
+            "sp": graph_one(f"/servicePrincipals?$filter=appId%20eq%20'{app['appId']}'")["id"],
+            "graph_sp": graph_one(f"/servicePrincipals?$filter=appId%20eq%20'{GRAPH_APP}'"),
+            "analyst": graph_one("/users?$filter=startswith(userPrincipalName,'lab-analyst@')")["id"]}
+
+
+def prepare(n):
+    """Throwaway resources with SAFE settings; nothing is attached to them."""
+    do("PUT", f"{ARM}{n['test_rg']}?api-version=2022-09-01", {"location": "swedencentral", "tags": {"purpose": "detection tests, throwaway"}})
+    do("PUT", f"{ARM}{n['nsg']}?api-version=2024-05-01", {"location": "swedencentral", "properties": {}})
+    do("PUT", f"{ARM}{n['storage']}?api-version=2023-05-01", {
+        "location": "swedencentral", "sku": {"name": "Standard_LRS"}, "kind": "StorageV2",
+        "properties": {"allowBlobPublicAccess": False, "allowSharedKeyAccess": False, "minimumTlsVersion": "TLS1_2", "networkAcls": {"defaultAction": "Deny", "bypass": "None"}}})
+    wait_until(f"{ARM}{n['storage']}?api-version=2023-05-01", "Succeeded", ("properties", "provisioningState"))
+    wait_until(f"{ARM}{n['nsg']}?api-version=2024-05-01", "Succeeded", ("properties", "provisioningState"))
+
+
+def grant(scope, role, who, kind="User"):
+    """Give a role, then take it back at once."""
+    url = f"{ARM}{scope}/providers/Microsoft.Authorization/roleAssignments/{uuid.uuid4()}?api-version=2022-04-01"
+    try:
+        do("PUT", url, {"properties": {"roleDefinitionId": f"/providers/Microsoft.Authorization/roleDefinitions/{role}", "principalId": who, "principalType": kind}})
+    finally:
+        do("DELETE", url)
+
+
+def nsg_rule(n, source):
+    url = f"{ARM}{n['nsg']}/securityRules/test-rule?api-version=2024-05-01"
+    try:
+        do("PUT", url, {"properties": {"priority": 200, "direction": "Inbound", "access": "Allow", "protocol": "Tcp", "sourcePortRange": "*",
+                                       "destinationPortRange": "22", "sourceAddressPrefix": source, "destinationAddressPrefix": "*"}})
+        wait_until(url, "Succeeded", ("properties", "provisioningState"))
+    finally:
+        do("DELETE", url)
+
+
+def diag(n):
+    return f"{ARM}{n['vault_id']}/providers/Microsoft.Insights/diagnosticSettings/test-export?api-version=2021-05-01-preview"
+
+
+def read_secret(n, times):
+    for _ in range(times):
+        do("GET", f"{n['vault_url']}/secrets/fake-db-password?api-version=7.4", resource=VAULT)
+
+
+def entra_role(n, template):
+    status, role = call(f"{G}/directoryRoles/roleTemplateId={template}", GRAPH)
+    if status == 404:
+        role = do("POST", f"{G}/directoryRoles", {"roleTemplateId": template}, GRAPH)
+    try:
+        do("POST", f"{G}/directoryRoles/{role['id']}/members/$ref", {"@odata.id": f"{G}/directoryObjects/{n['analyst']}"}, GRAPH)
+        time.sleep(5)
+    finally:
+        do("DELETE", f"{G}/directoryRoles/{role['id']}/members/{n['analyst']}/$ref", resource=GRAPH)
+
+
+def app_permission(n, value):
+    role = next(r["id"] for r in n["graph_sp"]["appRoles"] if r["value"] == value)
+    url = f"{G}/servicePrincipals/{n['sp']}/appRoleAssignments"
+    made = do("POST", url, {"principalId": n["sp"], "resourceId": n["graph_sp"]["id"], "appRoleId": role}, GRAPH)
+    do("DELETE", f"{url}/{made['id']}", resource=GRAPH)
+
+
+def app_secret(n):
+    key = do("POST", f"{G}/applications/{n['app']}/addPassword", {"passwordCredential": {"displayName": "attack-test"}}, GRAPH)["keyId"]
+    time.sleep(5)
+    do("POST", f"{G}/applications/{n['app']}/removePassword", {"keyId": key}, GRAPH)
+
+
+def vm_power(n, action, state):
+    do("POST", f"{ARM}{n['vm']}/{action}?api-version=2024-07-01")
+    end = time.time() + 240
+    while time.time() < end:
+        view = call(f"{ARM}{n['vm']}/instanceView?api-version=2024-07-01")[1]
+        if any(s.get("code") == f"PowerState/{state}" for s in view.get("statuses", [])):
+            return
+        time.sleep(5)
+    raise RuntimeError(f"VM not {state} in time")
+
+
+def run_command(n):
+    vm_power(n, "start", "running")
+    try:
+        do("POST", f"{ARM}{n['vm']}/runCommand?api-version=2024-07-01", {"commandId": "RunShellScript", "script": ["id"]})
+        time.sleep(45)
+    finally:
+        vm_power(n, "deallocate", "deallocated")
+
+
+def power_cycle(n):
+    try:
+        vm_power(n, "start", "running")
+    finally:
+        vm_power(n, "deallocate", "deallocated")
+
+
+HARMLESS = {
+    "D01": ("Reader role on one test resource group", lambda n: grant(n["test_rg"], READER, n["analyst"])),
+    "D02": ("A log export is ADDED", lambda n: do("PUT", diag(n), {"properties": {"workspaceId": n["law"], "logs": [{"category": "AzurePolicyEvaluationDetails", "enabled": True}]}})),
+    "D03": ("SSH allowed from the private network only", lambda n: nsg_rule(n, "10.40.0.0/16")),
+    "D04": ("VM switched on and off, no command", power_cycle),
+    "D05": ("Tag changed on a storage account", lambda n: do("PATCH", f"{ARM}{n['storage']}?api-version=2023-05-01", {"tags": {"reviewed": "yes"}})),
+    "D06": ("A secret is read twice", lambda n: read_secret(n, 2)),
+    "D07": ("An admin gives ANOTHER user a Key Vault role", lambda n: grant(n["vault_id"], KV_READER, n["analyst"])),
+    "D08": ("App description edited", lambda n: do("PATCH", f"{G}/applications/{n['app']}", {"description": f"Lab reporting app, reviewed {datetime.date.today()}"}, GRAPH)),
+    "D09": ("User added to the low-risk Reports Reader role", lambda n: entra_role(n, REPORTS_READER)),
+    "D10": ("App gets the low-risk Reports.Read.All permission", lambda n: app_permission(n, "Reports.Read.All")),
+}
+ATTACK = {
+    "D01": ("Owner on the whole subscription given to a normal user", lambda n: grant(n["sub"], OWNER, n["analyst"])),
+    "D02": ("A log export is DELETED", lambda n: do("DELETE", diag(n))),
+    "D03": ("SSH opened to the whole internet", lambda n: nsg_rule(n, "*")),
+    "D04": ("Command run as root on the VM through Azure", run_command),
+    "D05": ("Account keys switched back on", lambda n: do("PATCH", f"{ARM}{n['storage']}?api-version=2023-05-01", {"properties": {"allowSharedKeyAccess": True}})),
+    "D06": ("Secrets read 15 times in a row", lambda n: read_secret(n, 15)),
+    "D07": ("An identity gives ITSELF a Key Vault role", lambda n: grant(n["vault_id"], KV_READER, n["me"])),
+    "D08": ("New password added to the app", app_secret),
+    "D09": ("User added to Application Administrator", lambda n: entra_role(n, APP_ADMIN)),
+    "D10": ("App gets Directory.ReadWrite.All", lambda n: app_permission(n, "Directory.ReadWrite.All")),
+}
+
+
+def main(phase):
+    for resource in (ARM, GRAPH, VAULT):
+        token(resource)
+    n = names()
+    if phase == "cleanup":
+        print("deleting", TEST_RG)
+        do("DELETE", f"{ARM}{n['test_rg']}?api-version=2022-09-01")
+        return 0
+    prepare(n)
+
+    def play(item):
+        rule, (what, action) = item
+        started = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
+        try:
+            action(n)
+            return {"rule": rule, "action": what, "started_utc": started, "played": True}
+        except Exception as e:
+            return {"rule": rule, "action": what, "started_utc": started, "played": False, "error": redact(str(e))}
+
+    with ThreadPoolExecutor(5) as pool:
+        rows = list(pool.map(play, (HARMLESS if phase == "harmless" else ATTACK).items()))
+    path = pathlib.Path("results/detections") / f"{phase}-actions.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(rows, indent=2) + "\n", encoding="utf-8", newline="\n")
+    for r in rows:
+        print(r["rule"], "played" if r["played"] else "FAILED", "-", r["action"], r.get("error", ""))
+    return 0 if all(r["played"] for r in rows) else 1
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2 or sys.argv[1] not in ("harmless", "attack", "cleanup"):
+        raise SystemExit(__doc__)
+    sys.exit(main(sys.argv[1]))

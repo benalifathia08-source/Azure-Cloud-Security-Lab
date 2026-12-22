@@ -1,0 +1,91 @@
+"""Waits for the logs and alerts of the last simulation and writes the verdict for each rule.
+
+Usage: python tests/collect.py harmless|attack [max minutes, default 45]
+
+harmless: PASS = the action reached the logs AND no alert came, at least 12 minutes after the last log arrived.
+attack:   PASS = an alert came. Time to alert = from the start of the attack to the alert in the workspace.
+"""
+import datetime
+import json
+import pathlib
+import sys
+import time
+
+sys.path.insert(0, str(pathlib.Path(__file__).parent.parent / "scripts"))
+from check_rules import kql  # noqa: E402
+
+QUIET = datetime.timedelta(minutes=12)  # two full 5-minute rule cycles plus a margin
+
+
+def activity(op, target=""):
+    where = f' and tostring(parse_json(Properties).entity) has "{target}"' if target else ""
+    return f'AzureActivity | where OperationNameValue =~ "{op}"{where}'
+
+
+ROLE = "Microsoft.Authorization/roleAssignments/write"
+SEEN = {
+    "D01": {"harmless": activity(ROLE, "rg-asl-test"), "attack": activity(ROLE)},
+    "D02": {"harmless": activity("Microsoft.Insights/diagnosticSettings/write"), "attack": activity("Microsoft.Insights/diagnosticSettings/delete")},
+    "D03": activity("Microsoft.Network/networkSecurityGroups/securityRules/write"),
+    "D04": {"harmless": activity("Microsoft.Compute/virtualMachines/start/action"), "attack": activity("Microsoft.Compute/virtualMachines/runCommand/action")},
+    "D05": activity("Microsoft.Storage/storageAccounts/write", "rg-asl-test"),
+    "D06": 'AZKVAuditLogs | where OperationName == "SecretGet"',
+    "D07": activity(ROLE, "Microsoft.KeyVault"),
+    "D08": 'AuditLogs | where OperationName startswith "Update application"',
+    "D09": 'AuditLogs | where OperationName has "Add" and OperationName has "member to role"',
+    "D10": 'AuditLogs | where OperationName =~ "Add app role assignment to service principal"',
+}
+
+
+def when(text):
+    return datetime.datetime.fromisoformat(text.replace("Z", "+00:00")[:26].rstrip("+") + "+00:00" if "." in text else text.replace("Z", "+00:00"))
+
+
+def main(phase, minutes):
+    folder = pathlib.Path("results/detections")
+    actions = {a["rule"]: a for a in json.loads((folder / f"{phase}-actions.json").read_text(encoding="utf-8"))}
+    begin = min(a["started_utc"] for a in actions.values())
+    stop = time.time() + minutes * 60
+    while True:
+        logs = {}
+        for rule in actions:
+            q = SEEN[rule] if isinstance(SEEN[rule], str) else SEEN[rule][phase]
+            row = kql(f"{q} | where TimeGenerated >= datetime({begin}) | summarize n = count(), arrived = max(ingestion_time())")[0]
+            if row["n"]:
+                logs[rule] = when(row["arrived"])
+        alerts = {}
+        for a in kql(f'SecurityAlert | where TimeGenerated >= datetime({begin}) | where AlertName matches regex "^D[0-9]{{2}} " '
+                     "| summarize alerts = dcount(SystemAlertId), first_seen = min(ingestion_time()) by rule = substring(AlertName, 0, 3)"):
+            alerts[a["rule"]] = a
+        now = datetime.datetime.now(datetime.timezone.utc)
+        print(now.strftime("%H:%M:%S"), f"logs {len(logs)}/{len(actions)}, alerts {sorted(alerts)}", flush=True)
+        if phase == "attack" and len(alerts) == len(actions):
+            break
+        if phase == "harmless" and len(logs) == len(actions) and now - max(logs.values()) > QUIET:
+            break
+        if time.time() > stop:
+            print("time is up")
+            break
+        time.sleep(60)
+    rows = []
+    for rule, a in actions.items():
+        got = alerts.get(rule)
+        quiet = rule in logs and now - logs[rule] > QUIET
+        if not a["played"]:
+            verdict = "NOT TESTED"
+        elif phase == "attack":
+            verdict = "PASS" if got else "FAIL"
+        else:
+            verdict = "FAIL" if got else ("PASS" if quiet else "INCONCLUSIVE (log not seen in time)")
+        rows.append({"rule": rule, "action": a["action"], "log_seen": rule in logs, "alerts": got["alerts"] if got else 0, "verdict": verdict})
+        if phase == "attack" and got:
+            rows[-1]["minutes_to_alert"] = round((when(got["first_seen"]) - when(a["started_utc"])).total_seconds() / 60, 1)
+    out = {"phase": phase, "started_utc": begin, "passed": sum(r["verdict"] == "PASS" for r in rows), "total": len(rows), "rules": rows}
+    (folder / f"{phase}-results.json").write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8", newline="\n")
+    for r in rows:
+        print(r["rule"], r["verdict"], f"alerts={r['alerts']}", f"{r.get('minutes_to_alert', '')}", "-", r["action"])
+    print(f"{out['passed']}/{out['total']} passed")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 45)
