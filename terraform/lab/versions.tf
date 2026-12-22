@@ -22,8 +22,8 @@ terraform {
 provider "azurerm" {
   features {
     key_vault {
-      # The lab Key Vault is deleted for real at the end, so nothing is left behind.
-      purge_soft_delete_on_destroy = true
+      # Purge protection is on, so a deleted vault stays recoverable for 7 days and then disappears by itself.
+      purge_soft_delete_on_destroy = false
     }
     resource_group {
       prevent_deletion_if_contains_resources = true

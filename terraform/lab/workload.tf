@@ -72,8 +72,10 @@ resource "azurerm_storage_blob" "fake_report" {
   source_content       = "id,name,email\n1,Fake Person,fake.person@example.invalid\n2,Test User,test.user@example.invalid\n"
 }
 
-# ---------- Key Vault (PLANTED #2) ----------
+# ---------- Key Vault (fixed #2) ----------
 resource "azurerm_key_vault" "main" {
+  # checkov:skip=CKV_AZURE_189: the public endpoint stays, but the firewall denies everyone except the admin IP; a private endpoint would need a VPN
+  # checkov:skip=CKV2_AZURE_32: same reason (no private endpoint)
   name                       = "kv-${var.prefix}-${local.sfx}"
   resource_group_name        = azurerm_resource_group.workload.name
   location                   = azurerm_resource_group.workload.location
@@ -81,17 +83,24 @@ resource "azurerm_key_vault" "main" {
   sku_name                   = "standard"
   soft_delete_retention_days = 7
 
-  rbac_authorization_enabled    = false # PLANTED #2: legacy access policies instead of Azure RBAC
-  purge_protection_enabled      = false # PLANTED #2: a deleted vault can be purged at once
-  public_network_access_enabled = true  # PLANTED #2: reachable from any network
+  rbac_authorization_enabled    = true # permissions are Azure roles, visible and audited in one place
+  purge_protection_enabled      = true # nobody can destroy the secrets for good before the 7 days are over
+  public_network_access_enabled = true # needed for the IP rule below
 
-  access_policy {
-    tenant_id          = data.azurerm_client_config.current.tenant_id
-    object_id          = data.azurerm_client_config.current.object_id
-    secret_permissions = ["Get", "List", "Set", "Delete", "Purge", "Recover"]
+  network_acls {
+    default_action = "Deny"
+    ip_rules       = ["${var.admin_ip}/32"]
+    bypass         = "AzureServices"
   }
 
   tags = local.tags
+}
+
+# With Azure roles, even the subscription Owner needs a data role to touch secrets.
+resource "azurerm_role_assignment" "admin_secrets" {
+  scope                = azurerm_key_vault.main.id
+  role_definition_name = "Key Vault Secrets Officer"
+  principal_id         = data.azurerm_client_config.current.object_id
 }
 
 resource "random_password" "fake_db" {
@@ -100,10 +109,12 @@ resource "random_password" "fake_db" {
 }
 
 resource "azurerm_key_vault_secret" "fake_db" {
-  name         = "fake-db-password"
-  value        = random_password.fake_db.result
-  key_vault_id = azurerm_key_vault.main.id
-  content_type = "text/plain"
+  depends_on      = [azurerm_role_assignment.admin_secrets]
+  name            = "fake-db-password"
+  value           = random_password.fake_db.result
+  key_vault_id    = azurerm_key_vault.main.id
+  content_type    = "text/plain"
+  expiration_date = "2027-03-31T00:00:00Z" # secrets must be renewed
 }
 
 # ---------- Managed identity (PLANTED #4) ----------
