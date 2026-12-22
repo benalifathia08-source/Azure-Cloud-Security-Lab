@@ -1,0 +1,28 @@
+id: D07
+name: "Identity gave itself access to a Key Vault"
+severity: High
+tactics: ["PrivilegeEscalation", "CredentialAccess"]
+techniques: ["T1098"] # T1098.003
+description: >-
+  The caller and the receiver of a role on a Key Vault are the same identity. An admin who needs secrets
+  should be approved by someone else.
+entities:
+  - {type: Account, identifier: FullName, column: Caller}
+  - {type: IP, identifier: Address, column: CallerIpAddress}
+query: |
+  let Request = AzureActivity
+      | where OperationNameValue =~ "Microsoft.Authorization/roleAssignments/write" and ActivityStatusValue =~ "Start"
+      | extend P = parse_json(Properties)
+      | extend Body = tostring(P.requestbody), Target = tolower(tostring(P.entity))
+      | extend RoleId = tolower(extract(@"(?i)roleDefinitions/([0-9a-f\-]{36})", 1, Body)),
+               GranteeId = tolower(extract(@'(?i)"principalId"\s*:\s*"([0-9a-f\-]{36})"', 1, Body)),
+               CallerId = tolower(tostring(parse_json(Claims)["http://schemas.microsoft.com/identity/claims/objectidentifier"]))
+      | project CorrelationId, Target, RoleId, GranteeId, CallerId;
+  let Done = AzureActivity
+      | where ingestion_time() > ago(5m)
+      | where OperationNameValue =~ "Microsoft.Authorization/roleAssignments/write" and ActivityStatusValue =~ "Success"
+      | project TimeGenerated, CorrelationId, Target = tolower(tostring(parse_json(Properties).entity)), Caller, CallerIpAddress;
+  Request
+  | where GranteeId == CallerId and Target has "Microsoft.KeyVault/vaults"
+  | join kind=inner Done on CorrelationId, Target // one Terraform run shares one CorrelationId, so the resource must match too
+  | project TimeGenerated, Caller, CallerIpAddress, RoleId, GranteeId, ResourceId = Target

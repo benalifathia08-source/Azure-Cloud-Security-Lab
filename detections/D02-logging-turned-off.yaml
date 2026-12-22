@@ -1,0 +1,18 @@
+id: D02
+name: "Security logging turned off"
+severity: High
+tactics: ["DefenseEvasion"]
+techniques: ["T1562"] # T1562.008
+description: >-
+  A log export (diagnostic setting) or the log workspace itself was deleted. Attackers do this first to work
+  unseen.
+entities:
+  - {type: Account, identifier: FullName, column: Caller}
+  - {type: IP, identifier: Address, column: CallerIpAddress}
+query: |
+  AzureActivity
+  | where ingestion_time() > ago(5m)
+  | where OperationNameValue in~ ("Microsoft.Insights/diagnosticSettings/delete", "Microsoft.OperationalInsights/workspaces/delete")
+  | where ActivityStatusValue =~ "Success"
+  | extend ResourceId = tostring(parse_json(Properties).entity)
+  | project TimeGenerated, Caller, CallerIpAddress, OperationNameValue, ResourceId

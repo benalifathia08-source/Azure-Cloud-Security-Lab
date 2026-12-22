@@ -1,0 +1,18 @@
+id: D04
+name: "Command run on a VM through Azure"
+severity: Medium
+tactics: ["Execution"]
+techniques: ["T1651"] # T1651
+description: >-
+  Azure Run Command executes code as root on a VM without touching the network firewall. It alerts on the
+  attempt.
+entities:
+  - {type: Account, identifier: FullName, column: Caller}
+  - {type: IP, identifier: Address, column: CallerIpAddress}
+query: |
+  AzureActivity
+  | where ingestion_time() > ago(5m)
+  | where OperationNameValue in~ ("Microsoft.Compute/virtualMachines/runCommand/action", "Microsoft.Compute/virtualMachines/runCommands/write")
+  | where ActivityStatusValue =~ "Start"
+  | extend ResourceId = tostring(parse_json(Properties).entity)
+  | project TimeGenerated, Caller, CallerIpAddress, OperationNameValue, ResourceId

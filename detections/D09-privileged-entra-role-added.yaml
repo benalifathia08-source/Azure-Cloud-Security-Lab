@@ -1,0 +1,24 @@
+id: D09
+name: "User added to a privileged Entra role"
+severity: High
+tactics: ["PrivilegeEscalation", "Persistence"]
+techniques: ["T1098"] # T1098.003
+description: >-
+  Someone became an administrator of the tenant through one of the roles that can take it over.
+entities:
+  - {type: Account, identifier: FullName, column: Caller}
+  - {type: IP, identifier: Address, column: CallerIpAddress}
+query: |
+  let Privileged = dynamic(["Global Administrator", "Privileged Role Administrator", "Privileged Authentication Administrator", "Application Administrator",
+      "Cloud Application Administrator", "Security Administrator", "User Administrator", "Conditional Access Administrator"]);
+  AuditLogs
+  | where ingestion_time() > ago(5m)
+  | where OperationName has "Add" and OperationName has "member to role" and Result =~ "success"
+  | mv-expand Target = TargetResources
+  | mv-expand Change = Target.modifiedProperties
+  | where tostring(Change.displayName) == "Role.DisplayName"
+  | extend Role = trim('"', tostring(Change.newValue))
+  | where Role in (Privileged)
+  | extend Caller = coalesce(tostring(InitiatedBy.user.userPrincipalName), tostring(InitiatedBy.app.displayName)),
+           CallerIpAddress = coalesce(tostring(InitiatedBy.user.ipAddress), tostring(InitiatedBy.app.ipAddress))
+  | project TimeGenerated, Caller, CallerIpAddress, Role, NewMember = coalesce(tostring(Target.userPrincipalName), tostring(Target.id))

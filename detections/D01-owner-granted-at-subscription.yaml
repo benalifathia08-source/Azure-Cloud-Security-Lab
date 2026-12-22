@@ -1,0 +1,35 @@
+id: D01
+name: "Owner-level role granted on the whole subscription"
+severity: High
+tactics: ["PrivilegeEscalation", "Persistence"]
+techniques: ["T1098"] # T1098.003
+description: >-
+  Someone received Owner, User Access Administrator or Role Based Access Control Administrator on the
+  subscription. The role is only in the 'Start' event and the result only in the 'Success' event, so the rule
+  joins the two.
+entities:
+  - {type: Account, identifier: FullName, column: Caller}
+  - {type: IP, identifier: Address, column: CallerIpAddress}
+query: |
+  let Request = AzureActivity
+      | where OperationNameValue =~ "Microsoft.Authorization/roleAssignments/write" and ActivityStatusValue =~ "Start"
+      | extend P = parse_json(Properties)
+      | extend Body = tostring(P.requestbody), Target = tolower(tostring(P.entity))
+      | extend RoleId = tolower(extract(@"(?i)roleDefinitions/([0-9a-f\-]{36})", 1, Body)),
+               GranteeId = tolower(extract(@'(?i)"principalId"\s*:\s*"([0-9a-f\-]{36})"', 1, Body)),
+               CallerId = tolower(tostring(parse_json(Claims)["http://schemas.microsoft.com/identity/claims/objectidentifier"]))
+      | project CorrelationId, Target, RoleId, GranteeId, CallerId;
+  let Done = AzureActivity
+      | where ingestion_time() > ago(5m)
+      | where OperationNameValue =~ "Microsoft.Authorization/roleAssignments/write" and ActivityStatusValue =~ "Success"
+      | project TimeGenerated, CorrelationId, Target = tolower(tostring(parse_json(Properties).entity)), Caller, CallerIpAddress;
+  let TopRoles = datatable(RoleId: string, Role: string) [
+      "8e3af657-a8ff-443c-a75c-2fe8c4bcb635", "Owner",
+      "18d7d88d-d35e-4fb5-a5c3-7773c20a72d9", "User Access Administrator",
+      "f58310d9-a9f6-439a-9e8d-f62e7b41a168", "Role Based Access Control Administrator"
+  ];
+  Request
+  | where Target matches regex @"(?i)^/subscriptions/[0-9a-f\-]+/providers/microsoft\.authorization/"
+  | join kind=inner TopRoles on RoleId
+  | join kind=inner Done on CorrelationId, Target // one Terraform run shares one CorrelationId, so the resource must match too
+  | project TimeGenerated, Caller, CallerIpAddress, Role, GranteeId, ResourceId = Target

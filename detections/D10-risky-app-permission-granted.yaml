@@ -1,0 +1,26 @@
+id: D10
+name: "High-risk permission granted to an app"
+severity: High
+tactics: ["CredentialAccess", "Persistence"]
+techniques: ["T1528", "T1098"] # T1528
+description: >-
+  An app received a Microsoft Graph permission strong enough to read all mail or files, or to take over the
+  tenant.
+entities:
+  - {type: Account, identifier: FullName, column: Caller}
+  - {type: IP, identifier: Address, column: CallerIpAddress}
+query: |
+  let Risky = dynamic(["Directory.ReadWrite.All", "RoleManagement.ReadWrite.Directory", "AppRoleAssignment.ReadWrite.All", "Application.ReadWrite.All",
+      "Mail.Read", "Mail.ReadWrite", "Mail.Send", "Files.Read.All", "Files.ReadWrite.All", "Sites.ReadWrite.All", "User.ReadWrite.All"]);
+  AuditLogs
+  | where ingestion_time() > ago(5m)
+  | where OperationName in~ ("Add app role assignment to service principal", "Add delegated permission grant") and Result =~ "success"
+  | mv-expand Target = TargetResources
+  | mv-expand Change = Target.modifiedProperties
+  | where tostring(Change.displayName) in ("AppRole.Value", "DelegatedPermissionGrant.Scope")
+  | mv-expand Permission = split(trim('"', tostring(Change.newValue)), " ") to typeof(string)
+  | where Permission in (Risky)
+  | extend Caller = coalesce(tostring(InitiatedBy.user.userPrincipalName), tostring(InitiatedBy.app.displayName)),
+           CallerIpAddress = coalesce(tostring(InitiatedBy.user.ipAddress), tostring(InitiatedBy.app.ipAddress))
+  | summarize TimeGenerated = min(TimeGenerated), Permissions = strcat_array(make_set(Permission), ", ") by CorrelationId, Caller, CallerIpAddress
+  | project TimeGenerated, Caller, CallerIpAddress, Permissions

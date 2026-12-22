@@ -1,0 +1,36 @@
+id: D03
+name: "SSH or RDP opened to the internet"
+severity: High
+tactics: ["DefenseEvasion", "InitialAccess"]
+techniques: ["T1562"] # T1562.007
+description: >-
+  A firewall (NSG) rule now lets any internet address reach port 22 or 3389. Handles single ports, lists,
+  ranges and '*'.
+entities:
+  - {type: Account, identifier: FullName, column: Caller}
+  - {type: IP, identifier: Address, column: CallerIpAddress}
+query: |
+  let Request = AzureActivity
+      | where OperationNameValue in~ ("Microsoft.Network/networkSecurityGroups/securityRules/write", "Microsoft.Network/networkSecurityGroups/write")
+      | where ActivityStatusValue =~ "Start"
+      | extend P = parse_json(Properties)
+      | extend Body = parse_json(tostring(P.requestbody)), ResourceId = tolower(tostring(P.entity))
+      | extend Rules = iff(isnull(Body.properties.securityRules), pack_array(Body), Body.properties.securityRules)
+      | mv-expand Rule = Rules
+      | extend R = Rule.properties
+      | where tostring(R.access) =~ "Allow" and tostring(R.direction) =~ "Inbound"
+      | extend Sources = array_concat(pack_array(R.sourceAddressPrefix), coalesce(R.sourceAddressPrefixes, dynamic([])))
+      | mv-expand Source = Sources to typeof(string)
+      | where Source in~ ("*", "Internet", "0.0.0.0/0", "::/0")
+      | extend Ports = array_concat(pack_array(R.destinationPortRange), coalesce(R.destinationPortRanges, dynamic([])))
+      | mv-expand Port = Ports to typeof(string)
+      | extend Low = toint(split(Port, "-")[0]), High = toint(split(Port, "-")[-1])
+      | where Port == "*" or (Low <= 22 and High >= 22) or (Low <= 3389 and High >= 3389)
+      | summarize Port = strcat_array(make_set(Port), ","), Source = strcat_array(make_set(Source), ",") by CorrelationId, ResourceId;
+  AzureActivity
+  | where ingestion_time() > ago(5m)
+  | where OperationNameValue has "networkSecurityGroups" and ActivityStatusValue in~ ("Accept", "Success")
+  | extend ResourceId = tolower(tostring(parse_json(Properties).entity))
+  | summarize arg_min(TimeGenerated, Caller, CallerIpAddress) by CorrelationId, ResourceId
+  | join kind=inner Request on CorrelationId, ResourceId
+  | project TimeGenerated, Caller, CallerIpAddress, Port, Source, ResourceId
