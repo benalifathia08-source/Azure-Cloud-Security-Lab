@@ -9,6 +9,11 @@ description: >-
 entities:
   - {type: Account, identifier: FullName, column: Caller}
   - {type: IP, identifier: Address, column: CallerIpAddress}
+response: # written into the incident by the playbook
+  - "Switch the protection back on (see 'Weakness' in the alert)."
+  - "Check StorageBlobLogs for reads from unknown IP addresses since the change."
+  - "If keys were allowed, renew both account keys."
+  - "Ask the caller why it was changed."
 query: |
   let Request = AzureActivity
       | where OperationNameValue =~ "Microsoft.Storage/storageAccounts/write" and ActivityStatusValue =~ "Start"

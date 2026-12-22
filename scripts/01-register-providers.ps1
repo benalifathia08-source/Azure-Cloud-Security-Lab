@@ -12,6 +12,7 @@ $ErrorActionPreference = 'Stop'
 $providers = @(
   'Microsoft.Compute', 'Microsoft.Network', 'Microsoft.Storage', 'Microsoft.KeyVault',
   'Microsoft.ManagedIdentity', 'Microsoft.OperationalInsights', 'Microsoft.OperationsManagement',
-  'Microsoft.Insights', 'Microsoft.Security', 'Microsoft.SecurityInsights', 'Microsoft.PolicyInsights'
+  'Microsoft.Insights', 'Microsoft.Security', 'Microsoft.SecurityInsights', 'Microsoft.PolicyInsights',
+  'Microsoft.Logic', 'Microsoft.Web' # the Sentinel playbook (Logic App) and its connection
 )
 foreach ($p in $providers) { az provider register --namespace $p --wait | Out-Null; "$p registered" }

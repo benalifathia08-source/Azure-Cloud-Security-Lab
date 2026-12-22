@@ -8,6 +8,11 @@ description: >-
 entities:
   - {type: Account, identifier: FullName, column: Caller}
   - {type: IP, identifier: Address, column: CallerIpAddress}
+response: # written into the incident by the playbook
+  - "Check for an approved request for this role."
+  - "None: remove the user from the role and block the account."
+  - "Check AuditLogs for what the new member changed."
+  - "Look for new users, apps or credentials made since then."
 query: |
   let Privileged = dynamic(["Global Administrator", "Privileged Role Administrator", "Privileged Authentication Administrator", "Application Administrator",
       "Cloud Application Administrator", "Security Administrator", "User Administrator", "Conditional Access Administrator"]);

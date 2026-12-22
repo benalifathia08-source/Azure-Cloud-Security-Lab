@@ -9,6 +9,11 @@ description: >-
 entities:
   - {type: Account, identifier: FullName, column: Caller}
   - {type: IP, identifier: Address, column: CallerIpAddress}
+response: # written into the incident by the playbook
+  - "Ask the caller whether they ran this command."
+  - "Not them: isolate the VM and keep its disk as evidence."
+  - "Check on the VM for new users, scheduled jobs and SSH keys."
+  - "Check what the VM's identity is allowed to do in Azure."
 query: |
   AzureActivity
   | where ingestion_time() between (ago(5m) .. now())

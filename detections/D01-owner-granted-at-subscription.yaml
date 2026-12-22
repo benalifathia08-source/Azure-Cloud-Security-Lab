@@ -10,6 +10,11 @@ description: >-
 entities:
   - {type: Account, identifier: FullName, column: Caller}
   - {type: IP, identifier: Address, column: CallerIpAddress}
+response: # written into the incident by the playbook
+  - "Confirm with the person in 'Caller', by phone or chat, that this was planned."
+  - "Not planned: remove the role and block both accounts."
+  - "Check in AzureActivity what the new owner did since the grant."
+  - "Look for other alerts from the same caller in the last 24 hours."
 query: |
   let Request = AzureActivity
       | where OperationNameValue =~ "Microsoft.Authorization/roleAssignments/write" and ActivityStatusValue =~ "Start"

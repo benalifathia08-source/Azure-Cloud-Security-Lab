@@ -9,6 +9,11 @@ description: >-
 entities:
   - {type: Account, identifier: FullName, column: Caller}
   - {type: IP, identifier: Address, column: CallerIpAddress}
+response: # written into the incident by the playbook
+  - "Turn the log export back on first: you are blind until then."
+  - "Check that new records really arrive in the table."
+  - "Ask the caller whether this was planned maintenance."
+  - "Review the caller's actions just before and after the deletion."
 query: |
   AzureActivity
   | where ingestion_time() between (ago(5m) .. now())

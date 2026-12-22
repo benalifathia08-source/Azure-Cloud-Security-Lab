@@ -9,6 +9,11 @@ description: >-
 entities:
   - {type: Account, identifier: FullName, column: Caller}
   - {type: IP, identifier: Address, column: CallerIpAddress}
+response: # written into the incident by the playbook
+  - "Find the app owner and the reason for the permission."
+  - "No good reason: remove the permission."
+  - "Check when the app was created and by whom."
+  - "Review the app's credentials and remove unknown ones."
 query: |
   let Risky = dynamic(["Directory.ReadWrite.All", "RoleManagement.ReadWrite.Directory", "AppRoleAssignment.ReadWrite.All", "Application.ReadWrite.All",
       "Mail.Read", "Mail.ReadWrite", "Mail.Send", "Files.Read.All", "Files.ReadWrite.All", "Sites.ReadWrite.All", "User.ReadWrite.All"]);

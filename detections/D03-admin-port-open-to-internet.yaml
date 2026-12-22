@@ -9,6 +9,11 @@ description: >-
 entities:
   - {type: Account, identifier: FullName, column: Caller}
   - {type: IP, identifier: Address, column: CallerIpAddress}
+response: # written into the incident by the playbook
+  - "Remove the firewall rule, or limit it to one known IP address."
+  - "Check whether a VM behind it has a public IP address."
+  - "If yes, look for logins on that VM since the change."
+  - "Ask the caller why the port was opened."
 query: |
   let Request = AzureActivity
       | where OperationNameValue in~ ("Microsoft.Network/networkSecurityGroups/securityRules/write", "Microsoft.Network/networkSecurityGroups/write")

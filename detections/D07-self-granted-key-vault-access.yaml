@@ -9,6 +9,11 @@ description: >-
 entities:
   - {type: Account, identifier: FullName, column: Caller}
   - {type: IP, identifier: Address, column: CallerIpAddress}
+response: # written into the incident by the playbook
+  - "Check for an approved request for this access."
+  - "None: remove the role."
+  - "Check AZKVAuditLogs for secrets read since the grant."
+  - "Change each secret that was read without approval."
 query: |
   let Request = AzureActivity
       | where OperationNameValue =~ "Microsoft.Authorization/roleAssignments/write" and ActivityStatusValue =~ "Start"
