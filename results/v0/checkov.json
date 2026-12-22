@@ -14,7 +14,7 @@
                 },
                 "code_block": null,
                 "file_path": "\\lab\\workload.tf",
-                "file_abs_path": "terraform\\lab\\workload.tf",
+                "file_abs_path": "<repo>\\terraform\\lab\\workload.tf",
                 "repo_file_path": "/terraform/lab/workload.tf",
                 "file_line_range": [
                     14,
@@ -38,7 +38,7 @@
                 "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-networking-policies/ensure-that-storage-accounts-disallow-public-access",
                 "details": [],
                 "check_len": null,
-                "definition_context_file_path": "terraform\\lab\\workload.tf"
+                "definition_context_file_path": "<repo>\\terraform\\lab\\workload.tf"
             },
             {
                 "check_id": "CKV_AZURE_33",
@@ -52,7 +52,7 @@
                 },
                 "code_block": null,
                 "file_path": "\\lab\\workload.tf",
-                "file_abs_path": "terraform\\lab\\workload.tf",
+                "file_abs_path": "<repo>\\terraform\\lab\\workload.tf",
                 "repo_file_path": "/terraform/lab/workload.tf",
                 "file_line_range": [
                     14,
@@ -76,7 +76,7 @@
                 "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-logging-policies/enable-requests-on-storage-logging-for-queue-service",
                 "details": [],
                 "check_len": null,
-                "definition_context_file_path": "terraform\\lab\\workload.tf"
+                "definition_context_file_path": "<repo>\\terraform\\lab\\workload.tf"
             },
             {
                 "check_id": "CKV_AZURE_44",
@@ -90,7 +90,7 @@
                 },
                 "code_block": null,
                 "file_path": "\\lab\\workload.tf",
-                "file_abs_path": "terraform\\lab\\workload.tf",
+                "file_abs_path": "<repo>\\terraform\\lab\\workload.tf",
                 "repo_file_path": "/terraform/lab/workload.tf",
                 "file_line_range": [
                     14,
@@ -114,7 +114,7 @@
                 "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-storage-policies/bc-azr-storage-2",
                 "details": [],
                 "check_len": null,
-                "definition_context_file_path": "terraform\\lab\\workload.tf"
+                "definition_context_file_path": "<repo>\\terraform\\lab\\workload.tf"
             },
             {
                 "check_id": "CKV_AZURE_206",
@@ -128,7 +128,7 @@
                 },
                 "code_block": null,
                 "file_path": "\\lab\\workload.tf",
-                "file_abs_path": "terraform\\lab\\workload.tf",
+                "file_abs_path": "<repo>\\terraform\\lab\\workload.tf",
                 "repo_file_path": "/terraform/lab/workload.tf",
                 "file_line_range": [
                     14,
@@ -152,7 +152,7 @@
                 "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-general-policies/azr-general-206",
                 "details": [],
                 "check_len": null,
-                "definition_context_file_path": "terraform\\lab\\workload.tf"
+                "definition_context_file_path": "<repo>\\terraform\\lab\\workload.tf"
             },
             {
                 "check_id": "CKV_AZURE_190",
@@ -166,7 +166,7 @@
                 },
                 "code_block": null,
                 "file_path": "\\lab\\workload.tf",
-                "file_abs_path": "terraform\\lab\\workload.tf",
+                "file_abs_path": "<repo>\\terraform\\lab\\workload.tf",
                 "repo_file_path": "/terraform/lab/workload.tf",
                 "file_line_range": [
                     14,
@@ -190,7 +190,7 @@
                 "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-networking-policies/azr-networking-190",
                 "details": [],
                 "check_len": null,
-                "definition_context_file_path": "terraform\\lab\\workload.tf"
+                "definition_context_file_path": "<repo>\\terraform\\lab\\workload.tf"
             },
             {
                 "check_id": "CKV_AZURE_34",
@@ -204,7 +204,7 @@
                 },
                 "code_block": null,
                 "file_path": "\\lab\\workload.tf",
-                "file_abs_path": "terraform\\lab\\workload.tf",
+                "file_abs_path": "<repo>\\terraform\\lab\\workload.tf",
                 "repo_file_path": "/terraform/lab/workload.tf",
                 "file_line_range": [
                     28,
@@ -228,7 +228,7 @@
                 "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-networking-policies/set-public-access-level-to-private-for-blob-containers",
                 "details": [],
                 "check_len": null,
-                "definition_context_file_path": "terraform\\lab\\workload.tf"
+                "definition_context_file_path": "<repo>\\terraform\\lab\\workload.tf"
             },
             {
                 "check_id": "CKV_AZURE_189",
@@ -242,7 +242,7 @@
                 },
                 "code_block": null,
                 "file_path": "\\lab\\workload.tf",
-                "file_abs_path": "terraform\\lab\\workload.tf",
+                "file_abs_path": "<repo>\\terraform\\lab\\workload.tf",
                 "repo_file_path": "/terraform/lab/workload.tf",
                 "file_line_range": [
                     42,
@@ -266,7 +266,7 @@
                 "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-networking-policies/azr-networking-189",
                 "details": [],
                 "check_len": null,
-                "definition_context_file_path": "terraform\\lab\\workload.tf"
+                "definition_context_file_path": "<repo>\\terraform\\lab\\workload.tf"
             },
             {
                 "check_id": "CKV_AZURE_109",
@@ -280,7 +280,7 @@
                 },
                 "code_block": null,
                 "file_path": "\\lab\\workload.tf",
-                "file_abs_path": "terraform\\lab\\workload.tf",
+                "file_abs_path": "<repo>\\terraform\\lab\\workload.tf",
                 "repo_file_path": "/terraform/lab/workload.tf",
                 "file_line_range": [
                     42,
@@ -304,7 +304,7 @@
                 "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-networking-policies/ensure-that-key-vault-allows-firewall-rules-settings",
                 "details": [],
                 "check_len": null,
-                "definition_context_file_path": "terraform\\lab\\workload.tf"
+                "definition_context_file_path": "<repo>\\terraform\\lab\\workload.tf"
             },
             {
                 "check_id": "CKV_AZURE_110",
@@ -318,7 +318,7 @@
                 },
                 "code_block": null,
                 "file_path": "\\lab\\workload.tf",
-                "file_abs_path": "terraform\\lab\\workload.tf",
+                "file_abs_path": "<repo>\\terraform\\lab\\workload.tf",
                 "repo_file_path": "/terraform/lab/workload.tf",
                 "file_line_range": [
                     42,
@@ -342,7 +342,7 @@
                 "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-general-policies/ensure-that-key-vault-enables-purge-protection",
                 "details": [],
                 "check_len": null,
-                "definition_context_file_path": "terraform\\lab\\workload.tf"
+                "definition_context_file_path": "<repo>\\terraform\\lab\\workload.tf"
             },
             {
                 "check_id": "CKV_AZURE_42",
@@ -357,7 +357,7 @@
                 },
                 "code_block": null,
                 "file_path": "\\lab\\workload.tf",
-                "file_abs_path": "terraform\\lab\\workload.tf",
+                "file_abs_path": "<repo>\\terraform\\lab\\workload.tf",
                 "repo_file_path": "/terraform/lab/workload.tf",
                 "file_line_range": [
                     42,
@@ -381,7 +381,7 @@
                 "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-general-policies/ensure-the-key-vault-is-recoverable",
                 "details": [],
                 "check_len": null,
-                "definition_context_file_path": "terraform\\lab\\workload.tf"
+                "definition_context_file_path": "<repo>\\terraform\\lab\\workload.tf"
             },
             {
                 "check_id": "CKV_AZURE_41",
@@ -395,7 +395,7 @@
                 },
                 "code_block": null,
                 "file_path": "\\lab\\workload.tf",
-                "file_abs_path": "terraform\\lab\\workload.tf",
+                "file_abs_path": "<repo>\\terraform\\lab\\workload.tf",
                 "repo_file_path": "/terraform/lab/workload.tf",
                 "file_line_range": [
                     68,
@@ -419,7 +419,7 @@
                 "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-secrets-policies/set-an-expiration-date-on-all-secrets",
                 "details": [],
                 "check_len": null,
-                "definition_context_file_path": "terraform\\lab\\workload.tf"
+                "definition_context_file_path": "<repo>\\terraform\\lab\\workload.tf"
             },
             {
                 "check_id": "CKV_AZURE_10",
@@ -439,7 +439,7 @@
                 },
                 "code_block": null,
                 "file_path": "\\lab\\workload.tf",
-                "file_abs_path": "terraform\\lab\\workload.tf",
+                "file_abs_path": "<repo>\\terraform\\lab\\workload.tf",
                 "repo_file_path": "/terraform/lab/workload.tf",
                 "file_line_range": [
                     105,
@@ -463,7 +463,7 @@
                 "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-networking-policies/bc-azr-networking-3",
                 "details": [],
                 "check_len": null,
-                "definition_context_file_path": "terraform\\lab\\workload.tf"
+                "definition_context_file_path": "<repo>\\terraform\\lab\\workload.tf"
             },
             {
                 "check_id": "CKV_AZURE_50",
@@ -477,7 +477,7 @@
                 },
                 "code_block": null,
                 "file_path": "\\lab\\workload.tf",
-                "file_abs_path": "terraform\\lab\\workload.tf",
+                "file_abs_path": "<repo>\\terraform\\lab\\workload.tf",
                 "repo_file_path": "/terraform/lab/workload.tf",
                 "file_line_range": [
                     160,
@@ -501,7 +501,7 @@
                 "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-general-policies/bc-azr-general-14",
                 "details": [],
                 "check_len": null,
-                "definition_context_file_path": "terraform\\lab\\workload.tf"
+                "definition_context_file_path": "<repo>\\terraform\\lab\\workload.tf"
             },
             {
                 "check_id": "CKV_AZURE_1",
@@ -515,7 +515,7 @@
                 },
                 "code_block": null,
                 "file_path": "\\lab\\workload.tf",
-                "file_abs_path": "terraform\\lab\\workload.tf",
+                "file_abs_path": "<repo>\\terraform\\lab\\workload.tf",
                 "repo_file_path": "/terraform/lab/workload.tf",
                 "file_line_range": [
                     160,
@@ -539,7 +539,7 @@
                 "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-networking-policies/bc-azr-networking-1",
                 "details": [],
                 "check_len": null,
-                "definition_context_file_path": "terraform\\lab\\workload.tf"
+                "definition_context_file_path": "<repo>\\terraform\\lab\\workload.tf"
             },
             {
                 "check_id": "CKV_AZURE_178",
@@ -553,7 +553,7 @@
                 },
                 "code_block": null,
                 "file_path": "\\lab\\workload.tf",
-                "file_abs_path": "terraform\\lab\\workload.tf",
+                "file_abs_path": "<repo>\\terraform\\lab\\workload.tf",
                 "repo_file_path": "/terraform/lab/workload.tf",
                 "file_line_range": [
                     160,
@@ -577,7 +577,7 @@
                 "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-general-policies/azr-general-178",
                 "details": [],
                 "check_len": null,
-                "definition_context_file_path": "terraform\\lab\\workload.tf"
+                "definition_context_file_path": "<repo>\\terraform\\lab\\workload.tf"
             },
             {
                 "check_id": "CKV_AZURE_149",
@@ -591,7 +591,7 @@
                 },
                 "code_block": null,
                 "file_path": "\\lab\\workload.tf",
-                "file_abs_path": "terraform\\lab\\workload.tf",
+                "file_abs_path": "<repo>\\terraform\\lab\\workload.tf",
                 "repo_file_path": "/terraform/lab/workload.tf",
                 "file_line_range": [
                     160,
@@ -615,7 +615,7 @@
                 "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-general-policies/ensure-azure-virtual-machine-does-not-enable-password-authentication",
                 "details": [],
                 "check_len": null,
-                "definition_context_file_path": "terraform\\lab\\workload.tf"
+                "definition_context_file_path": "<repo>\\terraform\\lab\\workload.tf"
             },
             {
                 "check_id": "CKV2_AZURE_32",
@@ -692,7 +692,7 @@
                 },
                 "code_block": null,
                 "file_path": "\\workload.tf",
-                "file_abs_path": "terraform\\lab\\workload.tf",
+                "file_abs_path": "<repo>\\terraform\\lab\\workload.tf",
                 "repo_file_path": "/terraform/lab/workload.tf",
                 "file_line_range": [
                     42,
@@ -720,7 +720,7 @@
                 "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-general-policies/bc-azure-2-32",
                 "details": [],
                 "check_len": null,
-                "definition_context_file_path": "terraform\\lab\\workload.tf"
+                "definition_context_file_path": "<repo>\\terraform\\lab\\workload.tf"
             },
             {
                 "check_id": "CKV_AZURE_119",
@@ -775,7 +775,7 @@
                 },
                 "code_block": null,
                 "file_path": "\\workload.tf",
-                "file_abs_path": "terraform\\lab\\workload.tf",
+                "file_abs_path": "<repo>\\terraform\\lab\\workload.tf",
                 "repo_file_path": "/terraform/lab/workload.tf",
                 "file_line_range": [
                     139,
@@ -803,7 +803,7 @@
                 "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-networking-policies/ensure-that-network-interfaces-dont-use-public-ips",
                 "details": [],
                 "check_len": null,
-                "definition_context_file_path": "terraform\\lab\\workload.tf"
+                "definition_context_file_path": "<repo>\\terraform\\lab\\workload.tf"
             },
             {
                 "check_id": "CKV2_AZURE_40",
@@ -860,7 +860,7 @@
                 },
                 "code_block": null,
                 "file_path": "\\workload.tf",
-                "file_abs_path": "terraform\\lab\\workload.tf",
+                "file_abs_path": "<repo>\\terraform\\lab\\workload.tf",
                 "repo_file_path": "/terraform/lab/workload.tf",
                 "file_line_range": [
                     14,
@@ -888,7 +888,7 @@
                 "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-iam-policies/bc-azure-2-40",
                 "details": [],
                 "check_len": null,
-                "definition_context_file_path": "terraform\\lab\\workload.tf"
+                "definition_context_file_path": "<repo>\\terraform\\lab\\workload.tf"
             },
             {
                 "check_id": "CKV2_AZURE_47",
@@ -945,7 +945,7 @@
                 },
                 "code_block": null,
                 "file_path": "\\workload.tf",
-                "file_abs_path": "terraform\\lab\\workload.tf",
+                "file_abs_path": "<repo>\\terraform\\lab\\workload.tf",
                 "repo_file_path": "/terraform/lab/workload.tf",
                 "file_line_range": [
                     14,
@@ -973,7 +973,7 @@
                 "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-iam-policies/bc-azure-2-47",
                 "details": [],
                 "check_len": null,
-                "definition_context_file_path": "terraform\\lab\\workload.tf"
+                "definition_context_file_path": "<repo>\\terraform\\lab\\workload.tf"
             },
             {
                 "check_id": "CKV2_AZURE_33",
@@ -1030,7 +1030,7 @@
                 },
                 "code_block": null,
                 "file_path": "\\workload.tf",
-                "file_abs_path": "terraform\\lab\\workload.tf",
+                "file_abs_path": "<repo>\\terraform\\lab\\workload.tf",
                 "repo_file_path": "/terraform/lab/workload.tf",
                 "file_line_range": [
                     14,
@@ -1058,7 +1058,7 @@
                 "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-general-policies/bc-azure-2-33",
                 "details": [],
                 "check_len": null,
-                "definition_context_file_path": "terraform\\lab\\workload.tf"
+                "definition_context_file_path": "<repo>\\terraform\\lab\\workload.tf"
             },
             {
                 "check_id": "CKV2_AZURE_41",
@@ -1117,7 +1117,7 @@
                 },
                 "code_block": null,
                 "file_path": "\\workload.tf",
-                "file_abs_path": "terraform\\lab\\workload.tf",
+                "file_abs_path": "<repo>\\terraform\\lab\\workload.tf",
                 "repo_file_path": "/terraform/lab/workload.tf",
                 "file_line_range": [
                     14,
@@ -1145,7 +1145,7 @@
                 "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-iam-policies/bc-azure-2-41",
                 "details": [],
                 "check_len": null,
-                "definition_context_file_path": "terraform\\lab\\workload.tf"
+                "definition_context_file_path": "<repo>\\terraform\\lab\\workload.tf"
             },
             {
                 "check_id": "CKV2_AZURE_38",
@@ -1204,7 +1204,7 @@
                 },
                 "code_block": null,
                 "file_path": "\\workload.tf",
-                "file_abs_path": "terraform\\lab\\workload.tf",
+                "file_abs_path": "<repo>\\terraform\\lab\\workload.tf",
                 "repo_file_path": "/terraform/lab/workload.tf",
                 "file_line_range": [
                     14,
@@ -1232,7 +1232,7 @@
                 "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-general-policies/bc-azure-2-38",
                 "details": [],
                 "check_len": null,
-                "definition_context_file_path": "terraform\\lab\\workload.tf"
+                "definition_context_file_path": "<repo>\\terraform\\lab\\workload.tf"
             },
             {
                 "check_id": "CKV2_AZURE_21",
@@ -1266,7 +1266,7 @@
                 },
                 "code_block": null,
                 "file_path": "\\workload.tf",
-                "file_abs_path": "terraform\\lab\\workload.tf",
+                "file_abs_path": "<repo>\\terraform\\lab\\workload.tf",
                 "repo_file_path": "/terraform/lab/workload.tf",
                 "file_line_range": [
                     28,
@@ -1290,7 +1290,7 @@
                 "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-logging-policies/ensure-storage-logging-is-enabled-for-blob-service-for-read-requests",
                 "details": [],
                 "check_len": null,
-                "definition_context_file_path": "terraform\\lab\\workload.tf"
+                "definition_context_file_path": "<repo>\\terraform\\lab\\workload.tf"
             },
             {
                 "check_id": "CKV2_AZURE_1",
@@ -1348,7 +1348,7 @@
                 },
                 "code_block": null,
                 "file_path": "\\workload.tf",
-                "file_abs_path": "terraform\\lab\\workload.tf",
+                "file_abs_path": "<repo>\\terraform\\lab\\workload.tf",
                 "repo_file_path": "/terraform/lab/workload.tf",
                 "file_line_range": [
                     14,
@@ -1376,7 +1376,7 @@
                 "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-general-policies/ensure-storage-for-critical-data-are-encrypted-with-customer-managed-key",
                 "details": [],
                 "check_len": null,
-                "definition_context_file_path": "terraform\\lab\\workload.tf"
+                "definition_context_file_path": "<repo>\\terraform\\lab\\workload.tf"
             }
         ]
     },

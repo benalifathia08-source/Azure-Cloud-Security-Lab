@@ -1,0 +1,17 @@
+﻿{
+    "date":  "2026-12-22T01:07:18",
+    "version":  "v1",
+    "privilegedAssignments":  [
+                                  {
+                                      "name":  "lab-owner (personal account, redacted)",
+                                      "role":  "Owner",
+                                      "scope":  "/subscriptions/<subscription-id>",
+                                      "type":  "User"
+                                  }
+                              ],
+    "standingPrivilegedNonHuman":  0,
+    "appSecrets":  {
+
+                   },
+    "longLivedSecrets":  0
+}

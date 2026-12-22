@@ -1,6 +1,6 @@
 # -----------------------------------------------------------------------------
-# Entra ID identities (M2, version v0).
-# Lines marked "PLANTED #n" are deliberate mistakes; M3 fixes each one in its own commit.
+# Entra ID identities (v1, hardened).
+# "Fixed #n" marks where a planted mistake of v0 (git tag v0) was corrected.
 # Passwords are random, long and never shown or used: these accounts exist to be
 # scanned and, later, to be the target of scripted attacks.
 # -----------------------------------------------------------------------------
@@ -55,6 +55,7 @@ resource "azuread_service_principal" "reporting" {
 # The app trusts tokens of the VM's managed identity instead of a password.
 # Azure issues and renews those tokens, so there is nothing to store, leak or rotate.
 resource "azuread_application_federated_identity_credential" "reporting" {
+  # checkov:skip=CKV_AZURE_249: this check is for GitHub Actions; here the trusted party is our own managed identity
   application_id = azuread_application.reporting.id
   display_name   = "trust-vm-identity"
   description    = "The lab VM signs in as this app without a secret"

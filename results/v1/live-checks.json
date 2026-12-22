@@ -1,0 +1,74 @@
+{
+  "tool": "scripts/live_checks.py",
+  "version": "v1",
+  "taken_utc": "2026-12-22T00:13:32+00:00",
+  "safe": 7,
+  "total": 7,
+  "checks": [
+    {
+      "mistake": 1,
+      "check": "Storage locked down",
+      "result": "SAFE",
+      "facts": {
+        "anonymous_download_http": 409,
+        "public_blobs_allowed": false,
+        "account_keys_allowed": false,
+        "minimum_tls": "TLS1_2"
+      }
+    },
+    {
+      "mistake": 2,
+      "check": "Key Vault locked down",
+      "result": "SAFE",
+      "facts": {
+        "uses_azure_rbac": true,
+        "purge_protection": true,
+        "network_default": "Deny"
+      }
+    },
+    {
+      "mistake": 3,
+      "check": "VM not reachable from the internet",
+      "result": "SAFE",
+      "facts": {
+        "inbound_rules_open_to_internet": [],
+        "public_ips": 0,
+        "vms_found": 1,
+        "password_login": false
+      }
+    },
+    {
+      "mistake": 4,
+      "check": "No machine identity with Owner",
+      "result": "SAFE",
+      "facts": {
+        "machine_identities_with_owner_level_rights": 0
+      }
+    },
+    {
+      "mistake": 5,
+      "check": "No long-lived app secret",
+      "result": "SAFE",
+      "facts": {
+        "client_secrets": []
+      }
+    },
+    {
+      "mistake": 6,
+      "check": "No everyday user with Owner",
+      "result": "SAFE",
+      "facts": {
+        "users_with_owner_level_rights_besides_the_lab_admin": 0
+      }
+    },
+    {
+      "mistake": 7,
+      "check": "Data and secret reads are logged",
+      "result": "SAFE",
+      "facts": {
+        "storage_log_exports": 1,
+        "key_vault_log_exports": 1
+      }
+    }
+  ]
+}
