@@ -117,7 +117,7 @@ resource "azurerm_key_vault_secret" "fake_db" {
   expiration_date = "2027-03-31T00:00:00Z" # secrets must be renewed
 }
 
-# ---------- Managed identity (PLANTED #4) ----------
+# ---------- Managed identity (fixed #4) ----------
 resource "azurerm_user_assigned_identity" "vm" {
   name                = "id-${var.prefix}-vm"
   resource_group_name = azurerm_resource_group.workload.name
@@ -125,9 +125,10 @@ resource "azurerm_user_assigned_identity" "vm" {
   tags                = local.tags
 }
 
-resource "azurerm_role_assignment" "vm_owner" {
-  scope                = data.azurerm_subscription.current.id
-  role_definition_name = "Owner" # PLANTED #4: whoever controls the VM controls the subscription
+# Least privilege: the VM may read the files of one container, and nothing else.
+resource "azurerm_role_assignment" "vm_read_reports" {
+  scope                = azurerm_storage_container.reports.id
+  role_definition_name = "Storage Blob Data Reader"
   principal_id         = azurerm_user_assigned_identity.vm.principal_id
 }
 
