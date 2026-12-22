@@ -52,6 +52,7 @@ resource "azurerm_storage_account" "data" {
 }
 
 resource "azurerm_storage_container" "reports" {
+  # checkov:skip=CKV2_AZURE_21: reads are logged by the diagnostic setting "storage_blob" below; this check only knows an older method
   name                  = "reports"
   storage_account_id    = azurerm_storage_account.data.id
   container_access_type = "private"
@@ -235,8 +236,26 @@ resource "azurerm_linux_virtual_machine" "app" {
   tags = local.tags
 }
 
-# PLANTED #7: no diagnostic settings on the storage account or the Key Vault,
-# so reads of the data and of the secrets leave no trace in Log Analytics.
+# ---------- Data and secret access logs (fixed #7) ----------
+# Every read, write and delete of the files, and every use of the vault, is now recorded.
+resource "azurerm_monitor_diagnostic_setting" "storage_blob" {
+  name                       = "blob-access-to-law"
+  target_resource_id         = "${azurerm_storage_account.data.id}/blobServices/default"
+  log_analytics_workspace_id = azurerm_log_analytics_workspace.main.id
+
+  enabled_log { category = "StorageRead" }
+  enabled_log { category = "StorageWrite" }
+  enabled_log { category = "StorageDelete" }
+}
+
+resource "azurerm_monitor_diagnostic_setting" "key_vault" {
+  name                           = "vault-audit-to-law"
+  target_resource_id             = azurerm_key_vault.main.id
+  log_analytics_workspace_id     = azurerm_log_analytics_workspace.main.id
+  log_analytics_destination_type = "Dedicated" # own table (AZKVAuditLogs), easier to query
+
+  enabled_log { category = "AuditEvent" }
+}
 
 output "v0_summary" {
   value = {
