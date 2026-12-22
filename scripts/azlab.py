@@ -13,6 +13,7 @@ import urllib.request
 ARM = "https://management.azure.com"
 GRAPH = "https://graph.microsoft.com"
 RG = "rg-asl-workload"
+MONITOR_RG = "rg-asl-monitor"
 
 
 def az(*args):
@@ -56,6 +57,13 @@ def call(url, resource=ARM, method="GET", body=None, headers=None):
 
 def sub_path(path, api):
     return f"{ARM}/subscriptions/{account()['id']}{path}{'&' if '?' in path else '?'}api-version={api}"
+
+
+@functools.lru_cache(maxsize=None)
+def workspace():
+    """Path of the lab's log workspace; its name ends with a random suffix, so it is looked up."""
+    group = f"/resourceGroups/{MONITOR_RG}/providers/Microsoft.OperationalInsights/workspaces"
+    return f"{group}/{call(sub_path(group, '2023-09-01'))[1]['value'][0]['name']}"
 
 
 def redact(text):

@@ -17,7 +17,7 @@ import uuid
 from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent.parent / "scripts"))
-from azlab import ARM, GRAPH, RG, account, call, redact, sub_path, token  # noqa: E402
+from azlab import ARM, GRAPH, RG, account, call, redact, sub_path, token, workspace  # noqa: E402
 
 TEST_RG = "rg-asl-test"
 G = f"{GRAPH}/v1.0"
@@ -70,7 +70,7 @@ def names():
     app = graph_one("/applications?$filter=displayName eq 'app-asl-reporting'".replace(" ", "%20"))
     return {"sub": f"/subscriptions/{sub}", "test_rg": f"{rg}/{TEST_RG}", "vault_id": vault["id"], "vault_url": vault["properties"]["vaultUri"].rstrip("/"),
             "vm": f"{rg}/{RG}/providers/Microsoft.Compute/virtualMachines/vm-asl-app",
-            "law": f"{rg}/rg-asl-monitor/providers/Microsoft.OperationalInsights/workspaces/law-asl-cmcvp",
+            "law": f"/subscriptions/{sub}{workspace()}",
             "nsg": f"{rg}/{TEST_RG}/providers/Microsoft.Network/networkSecurityGroups/nsg-asl-test",
             "storage": f"{rg}/{TEST_RG}/providers/Microsoft.Storage/storageAccounts/stasltest{sub[:8]}",
             "me": do("GET", f"{G}/me?$select=id", resource=GRAPH)["id"], "app": app["id"],

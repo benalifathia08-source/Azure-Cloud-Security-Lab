@@ -8,14 +8,13 @@ import sys
 
 import yaml
 
-from azlab import call, redact, sub_path
+from azlab import call, redact, sub_path, workspace
 
 LA = "https://api.loganalytics.io"
-WORKSPACE = "/resourceGroups/rg-asl-monitor/providers/Microsoft.OperationalInsights/workspaces/law-asl-cmcvp"
 
 
 def kql(query):
-    workspace_id = call(sub_path(WORKSPACE, "2023-09-01"))[1]["properties"]["customerId"]
+    workspace_id = call(sub_path(workspace(), "2023-09-01"))[1]["properties"]["customerId"]
     status, data = call(f"{LA}/v1/workspaces/{workspace_id}/query", LA, "POST", {"query": query})
     if status != 200:
         raise RuntimeError(str(data)[:600])

@@ -10,10 +10,9 @@ import time
 import yaml
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent.parent / "scripts"))
-from azlab import account, call, redact, sub_path  # noqa: E402
+from azlab import account, call, redact, sub_path, workspace  # noqa: E402
 
-BASE = ("/resourceGroups/rg-asl-monitor/providers/Microsoft.OperationalInsights/workspaces/law-asl-cmcvp"
-        "/providers/Microsoft.SecurityInsights/incidents")
+BASE = workspace() + "/providers/Microsoft.SecurityInsights/incidents"
 API = "2024-09-01"
 FLOW = "/resourceGroups/rg-asl-playbooks/providers/Microsoft.Logic/workflows/pb-asl-checklist"
 STEPS = {r["id"]: r["response"] for r in (yaml.safe_load(p.read_text(encoding="utf-8")) for p in pathlib.Path("detections").glob("*.yaml"))}
