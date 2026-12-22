@@ -1,10 +1,13 @@
 """Waits for the logs and alerts of the last simulation and writes the verdict for each rule.
 
-Usage: python tests/collect.py harmless|attack [max minutes, default 45] [rule IDs, default all]
+Usage: python tests/collect.py harmless|attack|bypass [max minutes, default 45] [rule IDs, default all]
 
 harmless: PASS = the action reached the logs AND no alert came, at least 12 minutes after the last log arrived.
-attack:   PASS = an alert came. Time to alert = from the start of the attack to the alert in the workspace.
+attack:   PASS = exactly one alert per attack, also 6 minutes after the last alert (a rule that alerts twice fails).
+          Time to alert = from the start of the attack to the alert in the workspace.
+bypass:   as attack. Two attacks on one rule need exactly two alerts.
 """
+import collections
 import datetime
 import json
 import pathlib
@@ -14,6 +17,7 @@ import time
 sys.path.insert(0, str(pathlib.Path(__file__).parent.parent / "scripts"))
 from check_rules import kql  # noqa: E402
 
+SETTLE = datetime.timedelta(minutes=6)  # one more rule run, to catch double alerts
 QUIET = datetime.timedelta(minutes=12)  # two full 5-minute rule cycles plus a margin
 
 
@@ -33,6 +37,8 @@ SEEN = {
     "D07": activity(ROLE, "Microsoft.KeyVault"),
     "D08": 'AuditLogs | where OperationName startswith "Update application"',
     "D09": 'AuditLogs | where OperationName has "Add" and OperationName has "member to role"',
+    "D02-edit": activity("Microsoft.Insights/diagnosticSettings/write", "blob-access-to-law"),
+    "D02-rule": activity("Microsoft.SecurityInsights/alertRules/delete"),
     "D10": 'AuditLogs | where OperationName =~ "Add app role assignment to service principal"',
 }
 
@@ -47,11 +53,13 @@ def main(phase, minutes, only=()):
     actions = {a["rule"]: a for a in json.loads((folder / f"{phase}-actions.json").read_text(encoding="utf-8"))}
     everything, actions = actions, {k: v for k, v in actions.items() if not only or k in only}
     begin = min(a["started_utc"] for a in actions.values())
+    expected = collections.Counter(k[:3] for k in actions)  # alerts that each rule should raise
     stop = time.time() + minutes * 60
     while True:
         logs = {}
         for rule in actions:
-            q = SEEN[rule] if isinstance(SEEN[rule], str) else SEEN[rule][phase]
+            q = SEEN.get(rule, SEEN[rule[:3]])
+            q = q if isinstance(q, str) else q["harmless" if phase == "harmless" else "attack"]
             row = kql(f"{q} | where TimeGenerated >= datetime({begin}) | summarize n = count(), arrived = max(ingestion_time())")[0]
             if row["n"]:
                 logs[rule] = when(row["arrived"])
@@ -62,11 +70,13 @@ def main(phase, minutes, only=()):
               (SecurityAlert | where TimeGenerated >= datetime({begin}) | project Name = AlertName, Id = tostring(SystemAlertId), Seen = ingestion_time(), Source = "alert"),
               (SecurityIncident | where CreatedTime >= datetime({begin}) | mv-expand A = AlertIds to typeof(string) | project Name = Title, Id = A, Seen = CreatedTime, Source = "incident")
             | where Name matches regex "^D[0-9]{{2}} "
-            | summarize alerts = dcount(Id), first_seen = min(Seen), sources = make_set(Source) by rule = substring(Name, 0, 3)"""):
+            | summarize Seen = min(Seen), Source = make_set(Source), Name = take_any(Name) by Id | mv-expand Source to typeof(string)
+            | summarize alerts = dcount(Id), last_seen = max(Seen), sources = make_set(Source) by rule = substring(Name, 0, 3)"""):
             alerts[a["rule"]] = a
         now = datetime.datetime.now(datetime.timezone.utc)
         print(now.strftime("%H:%M:%S"), f"logs {len(logs)}/{len(actions)}, alerts {sorted(alerts)}", flush=True)
-        if phase == "attack" and len(alerts) == len(actions):
+        if phase != "harmless" and all(alerts.get(r, {}).get("alerts", 0) >= n for r, n in expected.items()) \
+                and now - max(when(a["last_seen"]) for a in alerts.values()) > SETTLE:
             break
         if phase == "harmless" and len(logs) == len(actions) and now - max(logs.values()) > QUIET:
             break
@@ -76,19 +86,19 @@ def main(phase, minutes, only=()):
         time.sleep(60)
     rows = []
     for rule, a in actions.items():
-        got = alerts.get(rule)
+        got = alerts.get(rule[:3])
         quiet = rule in logs and now - logs[rule] > QUIET
         if not a["played"]:
             verdict = "NOT TESTED"
-        elif phase == "attack":
-            verdict = "PASS" if got else "FAIL"
+        elif phase != "harmless":
+            verdict = "PASS" if got and got["alerts"] == expected[rule[:3]] else "FAIL"
         else:
             verdict = "FAIL" if got else ("PASS" if quiet else "INCONCLUSIVE (log not seen in time)")
-        rows.append({"rule": rule, "action": a["action"], "log_seen": rule in logs, "alerts": got["alerts"] if got else 0, "verdict": verdict})
-        if phase == "attack" and got:
+        rows.append({"rule": rule, "action": a["action"], "log_seen": rule in logs, "alerts": got["alerts"] if got else 0, "alerts_expected": 0 if phase == "harmless" else expected[rule[:3]], "verdict": verdict})
+        if phase != "harmless" and got:
             rows[-1]["incident_opened"] = "incident" in got["sources"]
             rows[-1]["in_alert_table"] = "alert" in got["sources"]
-            rows[-1]["minutes_to_alert"] = round((when(got["first_seen"]) - when(a["started_utc"])).total_seconds() / 60, 1)
+            rows[-1]["minutes_to_alert"] = round((when(got["last_seen"]) - when(a["started_utc"])).total_seconds() / 60, 1)
     if only:  # keep the verdicts of the rules that were not replayed
         old = json.loads((folder / f"{phase}-results.json").read_text(encoding="utf-8"))["rules"]
         rows = sorted([r for r in old if r["rule"] not in only] + rows, key=lambda r: r["rule"])

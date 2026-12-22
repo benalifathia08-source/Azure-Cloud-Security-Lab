@@ -1,0 +1,74 @@
+{
+  "phase": "bypass",
+  "started_utc": "2026-12-22T15:31:35+00:00",
+  "passed": 6,
+  "total": 6,
+  "rules": [
+    {
+      "rule": "D01-group",
+      "action": "Owner on ONE RESOURCE GROUP given to a normal user",
+      "log_seen": true,
+      "alerts": 1,
+      "alerts_expected": 1,
+      "verdict": "PASS",
+      "incident_opened": true,
+      "in_alert_table": true,
+      "minutes_to_alert": 14.1
+    },
+    {
+      "rule": "D02-edit",
+      "action": "Log export EDITED to stop recording deletions",
+      "log_seen": true,
+      "alerts": 2,
+      "alerts_expected": 2,
+      "verdict": "PASS",
+      "incident_opened": true,
+      "in_alert_table": true,
+      "minutes_to_alert": 14.3
+    },
+    {
+      "rule": "D02-rule",
+      "action": "Sentinel rule deleted",
+      "log_seen": true,
+      "alerts": 2,
+      "alerts_expected": 2,
+      "verdict": "PASS",
+      "incident_opened": true,
+      "in_alert_table": true,
+      "minutes_to_alert": 14.3
+    },
+    {
+      "rule": "D03-range",
+      "action": "SSH opened to half of the internet (0.0.0.0/1)",
+      "log_seen": true,
+      "alerts": 1,
+      "alerts_expected": 1,
+      "verdict": "PASS",
+      "incident_opened": true,
+      "in_alert_table": true,
+      "minutes_to_alert": 14.2
+    },
+    {
+      "rule": "D05-tls",
+      "action": "Old TLS 1.0 allowed again",
+      "log_seen": true,
+      "alerts": 1,
+      "alerts_expected": 1,
+      "verdict": "PASS",
+      "incident_opened": true,
+      "in_alert_table": true,
+      "minutes_to_alert": 14.2
+    },
+    {
+      "rule": "D07-group",
+      "action": "Key Vault role for ITSELF, given on the resource group above",
+      "log_seen": false,
+      "alerts": 1,
+      "alerts_expected": 1,
+      "verdict": "PASS",
+      "incident_opened": true,
+      "in_alert_table": true,
+      "minutes_to_alert": 14.2
+    }
+  ]
+}

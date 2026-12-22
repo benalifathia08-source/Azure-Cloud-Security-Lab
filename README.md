@@ -7,7 +7,7 @@ I built a small Azure environment with **7 security mistakes on purpose**, measu
 
 Everything is code: Terraform for Azure, KQL for the detections, Python for the tests. All data is fake.
 
-![Sentinel dashboard: 17 incidents, 1 false alarm, median of 10.3 minutes to alert](docs/screenshots/06-dashboard.png)
+![Sentinel dashboard: 35 incidents, 1 false alarm, median of 12.4 minutes to alert](docs/screenshots/06-dashboard.png)
 
 ## Results
 
@@ -20,14 +20,15 @@ Everything is code: Terraform for Azure, KQL for the detections, Python for the 
 | Detection tests | |
 |---|---|
 | Attacks caught | **10 of 10**, one alert each |
-| Time from attack to incident | **10 to 15 minutes** |
+| Harder attacks, aimed at gaps in my first rules | **6 of 6**, after I improved the rules |
+| Time from attack to incident | **8 to 17 minutes** |
 | False alarms | None in 10 harmless tests. **One found later**, then fixed and retested ([the story](#what-went-wrong-and-what-i-learned)) |
 
 ## How it works
 
 ```mermaid
 flowchart TB
-    A[Attack script<br/>10 attacks, 10 harmless actions] --> B[Azure lab<br/>storage, Key Vault, VM, Entra ID]
+    A[Attack script<br/>16 attacks, 10 harmless actions] --> B[Azure lab<br/>storage, Key Vault, VM, Entra ID]
     B -->|change, identity and access logs| C[Log Analytics]
     C --> D[Microsoft Sentinel<br/>10 KQL rules]
     D --> E[Incident]
@@ -58,19 +59,23 @@ One file per rule in [`detections/`](detections), with the query, the MITRE ATT&
 
 | Rule | Detects | ATT&CK | Alert after |
 |---|---|---|---|
-| [D01](detections/D01-owner-granted-at-subscription.yaml) | Owner-level role granted on the whole subscription | T1098.003 | 10.1 min |
-| [D02](detections/D02-logging-turned-off.yaml) | Security logging turned off | T1562.008 | 15.0 min |
-| [D03](detections/D03-admin-port-open-to-internet.yaml) | SSH or RDP opened to the internet | T1562.007 | 15.2 min |
-| [D04](detections/D04-vm-run-command.yaml) | Command run on a VM through Azure | T1651 | 15.2 min |
-| [D05](detections/D05-storage-protection-weakened.yaml) | Storage account protection weakened | T1530 | 15.0 min |
-| [D06](detections/D06-key-vault-secret-burst.yaml) | Many Key Vault secrets read in a short time | T1555.006 | 10.1 min |
-| [D07](detections/D07-self-granted-key-vault-access.yaml) | Identity gave itself access to a Key Vault | T1098.003 | 10.1 min |
-| [D08](detections/D08-app-credential-added.yaml) | New credential added to an app | T1098.001 | 10.0 min |
-| [D09](detections/D09-privileged-entra-role-added.yaml) | User added to a privileged Entra role | T1098.003 | 10.0 min |
-| [D10](detections/D10-risky-app-permission-granted.yaml) | High-risk permission granted to an app | T1528 | 10.0 min |
+| [D01](detections/D01-owner-granted-at-subscription.yaml) | Owner-level role granted on the subscription or a resource group | T1098.003 | 15.7 min |
+| [D02](detections/D02-logging-turned-off.yaml) | Security logging turned off or reduced | T1562.008 | 10.8 min |
+| [D03](detections/D03-admin-port-open-to-internet.yaml) | SSH or RDP opened to the internet | T1562.007 | 10.7 min |
+| [D04](detections/D04-vm-run-command.yaml) | Command run on a VM through Azure | T1651 | 17.3 min |
+| [D05](detections/D05-storage-protection-weakened.yaml) | Storage account protection weakened | T1530 | 10.7 min |
+| [D06](detections/D06-key-vault-secret-burst.yaml) | Many Key Vault secrets read in a short time | T1555.006 | 10.8 min |
+| [D07](detections/D07-self-granted-key-vault-access.yaml) | Identity gave itself access to a Key Vault | T1098.003 | 15.7 min |
+| [D08](detections/D08-app-credential-added.yaml) | New credential added to an app | T1098.001 | 8.2 min |
+| [D09](detections/D09-privileged-entra-role-added.yaml) | User added to a privileged Entra role | T1098.003 | 12.4 min |
+| [D10](detections/D10-risky-app-permission-granted.yaml) | High-risk permission granted to an app | T1528 | 12.4 min |
 
 Rules look at when a log **arrived**, not when the event happened. Azure delivered logs 5 to 9 minutes late, so a rule that only reads
 the last 5 minutes of events would miss them.
+
+**Attacking my own rules.** After the first 10 of 10, I looked for ways around the rules and found several: for example, D02 saw a log export being
+*deleted*, but not one being *edited* to record less. I improved six rules, wrote six attacks that use those gaps, and ran every test again
+([results](results/detections)).
 
 ## 3. The response
 
@@ -93,15 +98,14 @@ the last 5 minutes of events would miss them.
 - Each rule was tested with one or a few attacks in a small, quiet lab. A real company would see more false alarms.
 - The attacks came from my own admin account, by script. No outside attacker was simulated.
 - No sign-in detections: Entra ID sign-in logs need a paid licence.
-- The playbook ran live for two of the ten rules. The other checklists use the same code.
-- The secure score is still low at 36%. Most missing points are for VM update checks, VM disk encryption at host and private endpoints.
-- The rules have known blind spots:
-  - D01 watches the subscription only, not a single resource group or a management group.
-  - D02 sees a log export being deleted, but not one being edited to log less, or a Sentinel rule being switched off.
-  - D03 looks for "any address", not for very large address ranges.
-  - D05 does not see the minimum TLS version being lowered.
-  - D06 misses slow reading, and Key Vault logs that arrive more than 15 minutes late.
-  - D07 misses access given through a group or on a level above the vault.
+- The secure score is still low at 36%. Most missing points are for VM updates, VM disk encryption at host and private endpoints.
+  Both VM settings are now on in the code; the score had not been recalculated yet when I measured it.
+- The rules still have known blind spots:
+  - D01 does not see roles given on a management group or on a single resource.
+  - D02 does not see a Sentinel rule being switched off (deleting one is seen). Azure logs that a rule was changed, but not what changed.
+  - D03 can be avoided by opening many smaller address ranges.
+  - D06 misses slow reading: fewer than 10 secrets in 15 minutes.
+  - D07 misses access that comes through a group.
 - No logs from inside the VM are collected.
 - The setup steps below were not yet tested on a second, empty subscription.
 

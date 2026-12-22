@@ -4,8 +4,8 @@ severity: High
 tactics: ["DefenseEvasion", "Collection"]
 techniques: ["T1562", "T1530"] # T1530
 description: >-
-  Anonymous access, account keys or an open firewall was switched on for a storage account. This is planted
-  mistake 1 coming back.
+  Anonymous access, account keys, an open firewall or an old TLS version was switched on for a storage account.
+  This is planted mistake 1 coming back.
 entities:
   - {type: Account, identifier: FullName, column: Caller}
   - {type: IP, identifier: Address, column: CallerIpAddress}
@@ -22,7 +22,8 @@ query: |
       | extend Weakness = strcat_array(array_concat(
           iff(tobool(Body.allowBlobPublicAccess) == true, dynamic(["anonymous access allowed"]), dynamic([])),
           iff(tobool(Body.allowSharedKeyAccess) == true, dynamic(["account keys allowed"]), dynamic([])),
-          iff(tostring(Body.networkAcls.defaultAction) =~ "Allow", dynamic(["firewall open to all networks"]), dynamic([]))), ", ")
+          iff(tostring(Body.networkAcls.defaultAction) =~ "Allow", dynamic(["firewall open to all networks"]), dynamic([])),
+          iff(tostring(Body.minimumTlsVersion) in ("TLS1_0", "TLS1_1"), dynamic(["old TLS allowed"]), dynamic([]))), ", ")
       | where isnotempty(Weakness)
       | project CorrelationId, ResourceId, Weakness;
   AzureActivity

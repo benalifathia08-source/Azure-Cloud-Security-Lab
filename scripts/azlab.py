@@ -16,11 +16,11 @@ RG = "rg-asl-workload"
 MONITOR_RG = "rg-asl-monitor"
 
 
-def az(*args):
+def az(*args, timeout=120):
     exe = shutil.which("az")
     if not exe:
         raise SystemExit("Azure CLI not found on PATH")
-    run = subprocess.run([exe, *args], capture_output=True, text=True, timeout=120)
+    run = subprocess.run([exe, *args], capture_output=True, text=True, timeout=timeout)
     if run.returncode:
         raise RuntimeError(run.stderr.strip()[-400:])
     return run.stdout.strip()

@@ -1,7 +1,8 @@
-"""Plays 10 harmless actions or 10 attacks against OUR OWN lab, one per detection rule.
+"""Plays harmless actions or attacks against OUR OWN lab.
 
 Usage: python tests/simulate.py harmless          (add rule IDs to replay only some, e.g. harmless D06)
-       python tests/simulate.py attack
+       python tests/simulate.py attack      one attack per rule
+       python tests/simulate.py bypass      6 attacks that an earlier version of the rules missed
        python tests/simulate.py check       lists anything a test left behind (also runs after every test)
        python tests/simulate.py cleanup     deletes the throwaway resource group
 
@@ -17,7 +18,7 @@ import uuid
 from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent.parent / "scripts"))
-from azlab import ARM, GRAPH, RG, account, call, redact, sub_path, token, workspace  # noqa: E402
+from azlab import ARM, GRAPH, RG, account, az, call, redact, sub_path, token, workspace  # noqa: E402
 
 TEST_RG = "rg-asl-test"
 G = f"{GRAPH}/v1.0"
@@ -71,6 +72,7 @@ def names():
     return {"sub": f"/subscriptions/{sub}", "test_rg": f"{rg}/{TEST_RG}", "vault_id": vault["id"], "vault_url": vault["properties"]["vaultUri"].rstrip("/"),
             "vm": f"{rg}/{RG}/providers/Microsoft.Compute/virtualMachines/vm-asl-app",
             "law": f"/subscriptions/{sub}{workspace()}",
+            "data_storage": do("GET", sub_path(f"/resourceGroups/{RG}/providers/Microsoft.Storage/storageAccounts", "2023-05-01"))["value"][0]["id"],
             "nsg": f"{rg}/{TEST_RG}/providers/Microsoft.Network/networkSecurityGroups/nsg-asl-test",
             "storage": f"{rg}/{TEST_RG}/providers/Microsoft.Storage/storageAccounts/stasltest{sub[:8]}",
             "me": do("GET", f"{G}/me?$select=id", resource=GRAPH)["id"], "app": app["id"],
@@ -97,6 +99,37 @@ def grant(scope, role, who, kind="User"):
         do("PUT", url, {"properties": {"roleDefinitionId": f"/providers/Microsoft.Authorization/roleDefinitions/{role}", "principalId": who, "principalType": kind}})
     finally:
         undo("DELETE", url)
+
+
+def edit_export(n):
+    """Edit the storage log export so that deletions are no longer recorded, then put it back."""
+    url = f"{ARM}{n['data_storage']}/blobServices/default/providers/Microsoft.Insights/diagnosticSettings/blob-access-to-law?api-version=2021-05-01-preview"
+    original = {"properties": do("GET", url)["properties"]}
+    reduced = json.loads(json.dumps(original))
+    reduced["properties"]["logs"] = [log for log in reduced["properties"]["logs"] if log["category"] != "StorageDelete"]
+    try:
+        do("PUT", url, reduced)
+    finally:
+        undo("PUT", url, original)
+
+
+def delete_sentinel_rule(n):
+    """Create a throwaway Sentinel rule (switched off) and delete it."""
+    url = f"{ARM}{n['law']}/providers/Microsoft.SecurityInsights/alertRules/test-throwaway-rule?api-version=2024-09-01"
+    try:
+        do("PUT", url, {"kind": "Scheduled", "properties": {
+            "displayName": "Throwaway test rule", "enabled": False, "severity": "Low", "query": "AzureActivity | take 1", "queryFrequency": "PT1H",
+            "queryPeriod": "PT1H", "triggerOperator": "GreaterThan", "triggerThreshold": 0, "suppressionEnabled": False, "suppressionDuration": "PT5H"}})
+    finally:
+        undo("DELETE", url)
+
+
+def old_tls(n):
+    url = f"{ARM}{n['storage']}?api-version=2023-05-01"
+    try:
+        do("PATCH", url, {"properties": {"minimumTlsVersion": "TLS1_0"}})
+    finally:
+        undo("PATCH", url, {"properties": {"minimumTlsVersion": "TLS1_2"}})
 
 
 def nsg_rule(n, source):
@@ -176,7 +209,10 @@ def leftovers(n):
 
 
 def edit_app(n):
-    do("PATCH", f"{G}/applications/{n['app']}", {"description": f"Lab reporting app, reviewed {datetime.date.today()}"}, GRAPH)
+    try:
+        do("PATCH", f"{G}/applications/{n['app']}", {"description": f"Lab reporting app, reviewed {datetime.date.today()}"}, GRAPH)
+    finally:
+        undo("PATCH", f"{G}/applications/{n['app']}", {"description": None}, GRAPH)
     # caused a false alarm on 2026-12-22; a new name each time, deleted with the throwaway group
     do("PUT", f"{ARM}{n['test_rg']}/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-asl-test-{uuid.uuid4().hex[:6]}?api-version=2023-01-31", {"location": "swedencentral"})
 
@@ -195,8 +231,8 @@ def vm_power(n, action, state):
 def run_command(n):
     vm_power(n, "start", "running")
     try:
-        do("POST", f"{ARM}{n['vm']}/runCommand?api-version=2024-07-01", {"commandId": "RunShellScript", "script": ["id"]})
-        time.sleep(45)
+        # The CLI waits until the command has finished. Switching the VM off earlier leaves it "in progress" and blocks the next one.
+        az("vm", "run-command", "invoke", "--ids", n["vm"], "--command-id", "RunShellScript", "--scripts", "id", "-o", "none", timeout=300)
     finally:
         vm_power(n, "deallocate", "deallocated")
 
@@ -232,6 +268,16 @@ ATTACK = {
     "D09": ("User added to Application Administrator", lambda n: entra_role(n, APP_ADMIN)),
     "D10": ("App gets Directory.ReadWrite.All", lambda n: app_permission(n, "Directory.ReadWrite.All")),
 }
+# Each of these got past the first version of the rules (found in a review on 2026-12-22).
+BYPASS = {
+    "D01-group": ("Owner on ONE RESOURCE GROUP given to a normal user", lambda n: grant(n["test_rg"], OWNER, n["analyst"])),
+    "D02-edit": ("Log export EDITED to stop recording deletions", edit_export),
+    "D02-rule": ("Sentinel rule deleted", delete_sentinel_rule),
+    "D03-range": ("SSH opened to half of the internet (0.0.0.0/1)", lambda n: nsg_rule(n, "0.0.0.0/1")),
+    "D05-tls": ("Old TLS 1.0 allowed again", old_tls),
+    "D07-group": ("Key Vault role for ITSELF, given on the resource group above", lambda n: grant(n["test_rg"], KV_READER, n["me"])),
+}
+PHASES = {"harmless": HARMLESS, "attack": ATTACK, "bypass": BYPASS}
 
 
 def main(phase, only=()):
@@ -258,7 +304,7 @@ def main(phase, only=()):
             return {"rule": rule, "action": what, "started_utc": started, "played": False, "error": redact(str(e))}
 
     with ThreadPoolExecutor(5) as pool:
-        chosen = HARMLESS if phase == "harmless" else ATTACK
+        chosen = PHASES[phase]
         rows = list(pool.map(play, [i for i in chosen.items() if not only or i[0] in only]))
     path = pathlib.Path("results/detections") / f"{phase}-actions.json"
     if only and path.exists():  # keep the other rules' records
@@ -275,6 +321,6 @@ def main(phase, only=()):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 2 or sys.argv[1] not in ("harmless", "attack", "cleanup", "check"):
+    if len(sys.argv) < 2 or sys.argv[1] not in (*PHASES, "cleanup", "check"):
         raise SystemExit(__doc__)
     sys.exit(main(sys.argv[1], sys.argv[2:]))

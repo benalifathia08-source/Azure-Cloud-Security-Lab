@@ -1,6 +1,6 @@
 {
   "phase": "harmless",
-  "started_utc": "2026-12-22T00:18:20+00:00",
+  "started_utc": "2026-12-22T14:36:31+00:00",
   "passed": 10,
   "total": 10,
   "rules": [
@@ -9,6 +9,7 @@
       "action": "Reader role on one test resource group",
       "log_seen": true,
       "alerts": 0,
+      "alerts_expected": 0,
       "verdict": "PASS"
     },
     {
@@ -16,6 +17,7 @@
       "action": "A log export is ADDED",
       "log_seen": true,
       "alerts": 0,
+      "alerts_expected": 0,
       "verdict": "PASS"
     },
     {
@@ -23,6 +25,7 @@
       "action": "SSH allowed from the private network only",
       "log_seen": true,
       "alerts": 0,
+      "alerts_expected": 0,
       "verdict": "PASS"
     },
     {
@@ -30,6 +33,7 @@
       "action": "VM switched on and off, no command",
       "log_seen": true,
       "alerts": 0,
+      "alerts_expected": 0,
       "verdict": "PASS"
     },
     {
@@ -37,6 +41,7 @@
       "action": "Tag changed on a storage account",
       "log_seen": true,
       "alerts": 0,
+      "alerts_expected": 0,
       "verdict": "PASS"
     },
     {
@@ -44,6 +49,7 @@
       "action": "A secret is read twice",
       "log_seen": true,
       "alerts": 0,
+      "alerts_expected": 0,
       "verdict": "PASS"
     },
     {
@@ -51,13 +57,15 @@
       "action": "An admin gives ANOTHER user a Key Vault role",
       "log_seen": true,
       "alerts": 0,
+      "alerts_expected": 0,
       "verdict": "PASS"
     },
     {
       "rule": "D08",
-      "action": "App description edited",
+      "action": "App description edited, and a managed identity created",
       "log_seen": true,
       "alerts": 0,
+      "alerts_expected": 0,
       "verdict": "PASS"
     },
     {
@@ -65,6 +73,7 @@
       "action": "User added to the low-risk Reports Reader role",
       "log_seen": true,
       "alerts": 0,
+      "alerts_expected": 0,
       "verdict": "PASS"
     },
     {
@@ -72,6 +81,7 @@
       "action": "App gets the low-risk Reports.Read.All permission",
       "log_seen": true,
       "alerts": 0,
+      "alerts_expected": 0,
       "verdict": "PASS"
     }
   ]

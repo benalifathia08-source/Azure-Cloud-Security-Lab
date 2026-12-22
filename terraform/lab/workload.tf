@@ -197,6 +197,10 @@ resource "azurerm_linux_virtual_machine" "app" {
     public_key = var.admin_ssh_public_key
   }
 
+  encryption_at_host_enabled = true                  # the disk cache and temp disk are encrypted too
+  patch_assessment_mode      = "AutomaticByPlatform" # Azure checks for missing updates every day
+  patch_mode                 = "ImageDefault"        # Ubuntu installs its security updates itself
+
   identity {
     type         = "UserAssigned"
     identity_ids = [azurerm_user_assigned_identity.vm.id]

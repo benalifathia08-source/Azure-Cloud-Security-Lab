@@ -1,11 +1,12 @@
 id: D02
-name: "Security logging turned off"
+name: "Security logging turned off or reduced"
 severity: High
 tactics: ["DefenseEvasion"]
 techniques: ["T1562"] # T1562.008
 description: >-
-  A log export (diagnostic setting) or the log workspace itself was deleted. Attackers do this first to work
-  unseen.
+  A log export (diagnostic setting), the log workspace, Sentinel or a Sentinel rule was deleted, or an export was
+  edited so that it records less or sends the logs elsewhere. Attackers do this first to work unseen.
+  Not visible: a Sentinel rule that is only switched off, because Azure does not log what changed in it.
 entities:
   - {type: Account, identifier: FullName, column: Caller}
   - {type: IP, identifier: Address, column: CallerIpAddress}
@@ -15,9 +16,33 @@ response: # written into the incident by the playbook
   - "Ask the caller whether this was planned maintenance."
   - "Review the caller's actions just before and after the deletion."
 query: |
-  AzureActivity
-  | where ingestion_time() between (ago(5m) .. now())
-  | where OperationNameValue in~ ("Microsoft.Insights/diagnosticSettings/delete", "Microsoft.OperationalInsights/workspaces/delete")
-  | where ActivityStatusValue =~ "Success"
-  | extend ResourceId = tostring(parse_json(Properties).entity)
-  | project TimeGenerated, Caller, CallerIpAddress, OperationNameValue, ResourceId
+  // The exports this lab depends on. An edit must keep all of these categories.
+  let Baseline = datatable(Setting: string, Needed: dynamic) [
+      "activity-to-law", dynamic(["Administrative", "Security", "Policy", "Alert"]),
+      "vault-audit-to-law", dynamic(["AuditEvent"]),
+      "blob-access-to-law", dynamic(["StorageRead", "StorageWrite", "StorageDelete"])
+  ];
+  let Reduced = AzureActivity
+      | where OperationNameValue =~ "Microsoft.Insights/diagnosticSettings/write" and ActivityStatusValue =~ "Start"
+      | extend P = parse_json(Properties)
+      | extend ResourceId = tolower(tostring(P.entity)), Body = parse_json(tostring(P.requestbody)).properties
+      | extend Setting = tostring(split(ResourceId, "/")[-1])
+      | mv-apply Log = Body.logs on (summarize Kept = make_set_if(tostring(Log.category), tobool(Log.enabled)), Off = make_set_if(tostring(Log.category), not(tobool(Log.enabled))))
+      | join kind=leftouter Baseline on Setting
+      | extend Missing = set_union(set_difference(coalesce(Needed, dynamic([])), Kept), Off)
+      | extend Moved = isnotnull(Needed) and tostring(Body.workspaceId) !has "/workspaces/law-asl-"
+      | where array_length(Missing) > 0 or Moved
+      | project CorrelationId, ResourceId, Change = iff(Moved, "logs sent elsewhere", strcat("no longer logged: ", strcat_array(Missing, ", ")));
+  let Done = AzureActivity
+      | where ingestion_time() between (ago(5m) .. now())
+      | where ActivityStatusValue =~ "Success"
+      | extend ResourceId = tolower(tostring(parse_json(Properties).entity));
+  let Deleted = Done
+      | where OperationNameValue in~ ("Microsoft.Insights/diagnosticSettings/delete", "Microsoft.OperationalInsights/workspaces/delete",
+          "Microsoft.SecurityInsights/alertRules/delete", "Microsoft.SecurityInsights/onboardingStates/delete")
+      | extend Change = "deleted";
+  Done
+  | where OperationNameValue =~ "Microsoft.Insights/diagnosticSettings/write"
+  | join kind=inner Reduced on CorrelationId, ResourceId
+  | union Deleted
+  | project TimeGenerated, Caller, CallerIpAddress, OperationNameValue, Change, ResourceId

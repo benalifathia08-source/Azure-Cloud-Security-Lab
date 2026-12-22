@@ -4,8 +4,8 @@ severity: High
 tactics: ["DefenseEvasion", "InitialAccess"]
 techniques: ["T1562"] # T1562.007
 description: >-
-  A firewall (NSG) rule now lets any internet address reach port 22 or 3389. Handles single ports, lists,
-  ranges and '*'.
+  A firewall (NSG) rule now lets any internet address, or a very large public range, reach port 22 or 3389.
+  Handles single ports, lists, ranges and '*'.
 entities:
   - {type: Account, identifier: FullName, column: Caller}
   - {type: IP, identifier: Address, column: CallerIpAddress}
@@ -26,7 +26,10 @@ query: |
       | where tostring(R.access) =~ "Allow" and tostring(R.direction) =~ "Inbound"
       | extend Sources = array_concat(pack_array(R.sourceAddressPrefix), coalesce(R.sourceAddressPrefixes, dynamic([])))
       | mv-expand Source = Sources to typeof(string)
-      | where Source in~ ("*", "Internet", "0.0.0.0/0", "::/0")
+      | extend Bits = toint(extract(@"/(\d+)$", 1, Source)), IsV6 = Source has ":"
+      | where Source in~ ("*", "Internet", "Any")
+          or (not(IsV6) and Bits < 16 and not(coalesce(ipv4_is_private(Source), false))) // more than 65,536 public addresses
+          or (IsV6 and Bits < 32 and not(Source startswith "fc" or Source startswith "fd"))
       | extend Ports = array_concat(pack_array(R.destinationPortRange), coalesce(R.destinationPortRanges, dynamic([])))
       | mv-expand Port = Ports to typeof(string)
       | extend Low = toint(split(Port, "-")[0]), High = toint(split(Port, "-")[-1])

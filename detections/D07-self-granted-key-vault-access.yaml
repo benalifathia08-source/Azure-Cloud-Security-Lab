@@ -4,8 +4,8 @@ severity: High
 tactics: ["PrivilegeEscalation", "CredentialAccess"]
 techniques: ["T1098"] # T1098.003
 description: >-
-  The caller and the receiver of a role on a Key Vault are the same identity. An admin who needs secrets
-  should be approved by someone else.
+  The caller and the receiver of a role on a Key Vault are the same identity, also when the Key Vault role is given on
+  a higher level. An admin who needs secrets should be approved by someone else.
 entities:
   - {type: Account, identifier: FullName, column: Caller}
   - {type: IP, identifier: Address, column: CallerIpAddress}
@@ -27,7 +27,18 @@ query: |
       | where ingestion_time() between (ago(5m) .. now())
       | where OperationNameValue =~ "Microsoft.Authorization/roleAssignments/write" and ActivityStatusValue =~ "Success"
       | project TimeGenerated, CorrelationId, Target = tolower(tostring(parse_json(Properties).entity)), Caller, CallerIpAddress;
+  // Roles that open vaults, also when they are given on a resource group or the subscription above the vault
+  let VaultRoles = dynamic([
+      "00482a5a-887f-4fb3-b363-3b7fe8e74483", // Key Vault Administrator
+      "b86a8fe4-44ce-4948-aee5-eccb2c155cd7", // Key Vault Secrets Officer
+      "4633458b-17de-408a-b874-0445c86b69e6", // Key Vault Secrets User
+      "a4417e6f-fecd-4de8-b567-7b0420556985", // Key Vault Certificates Officer
+      "14b46e9e-c2b7-41b4-b07b-48a6ebf60603", // Key Vault Crypto Officer
+      "12338af0-0e69-4776-bea7-57ae8d297424", // Key Vault Crypto User
+      "8b54135c-b56d-4d72-a534-26097cfdc8d8", // Key Vault Data Access Administrator
+      "21090545-7ca7-4776-b22c-e363652d74d2"  // Key Vault Reader
+  ]);
   Request
-  | where GranteeId == CallerId and Target has "Microsoft.KeyVault/vaults"
+  | where GranteeId == CallerId and (Target has "Microsoft.KeyVault/vaults" or RoleId in (VaultRoles))
   | join kind=inner Done on CorrelationId, Target // one Terraform run shares one CorrelationId, so the resource must match too
   | project TimeGenerated, Caller, CallerIpAddress, RoleId, GranteeId, ResourceId = Target
