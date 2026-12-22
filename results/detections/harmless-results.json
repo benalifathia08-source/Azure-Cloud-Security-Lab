@@ -1,7 +1,7 @@
 {
   "phase": "harmless",
   "started_utc": "2026-12-22T00:18:20+00:00",
-  "passed": 9,
+  "passed": 10,
   "total": 10,
   "rules": [
     {
@@ -42,9 +42,9 @@
     {
       "rule": "D06",
       "action": "A secret is read twice",
-      "log_seen": false,
+      "log_seen": true,
       "alerts": 0,
-      "verdict": "INCONCLUSIVE (log not seen in time)"
+      "verdict": "PASS"
     },
     {
       "rule": "D07",

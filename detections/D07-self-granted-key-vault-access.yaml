@@ -19,7 +19,7 @@ query: |
                CallerId = tolower(tostring(parse_json(Claims)["http://schemas.microsoft.com/identity/claims/objectidentifier"]))
       | project CorrelationId, Target, RoleId, GranteeId, CallerId;
   let Done = AzureActivity
-      | where ingestion_time() > ago(5m)
+      | where ingestion_time() between (ago(5m) .. now())
       | where OperationNameValue =~ "Microsoft.Authorization/roleAssignments/write" and ActivityStatusValue =~ "Success"
       | project TimeGenerated, CorrelationId, Target = tolower(tostring(parse_json(Properties).entity)), Caller, CallerIpAddress;
   Request

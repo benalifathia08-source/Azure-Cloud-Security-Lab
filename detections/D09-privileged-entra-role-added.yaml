@@ -12,7 +12,7 @@ query: |
   let Privileged = dynamic(["Global Administrator", "Privileged Role Administrator", "Privileged Authentication Administrator", "Application Administrator",
       "Cloud Application Administrator", "Security Administrator", "User Administrator", "Conditional Access Administrator"]);
   AuditLogs
-  | where ingestion_time() > ago(5m)
+  | where ingestion_time() between (ago(5m) .. now())
   | where OperationName has "Add" and OperationName has "member to role" and Result =~ "success"
   | mv-expand Target = TargetResources
   | mv-expand Change = Target.modifiedProperties

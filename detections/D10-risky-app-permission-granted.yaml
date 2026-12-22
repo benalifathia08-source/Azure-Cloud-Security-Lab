@@ -13,7 +13,7 @@ query: |
   let Risky = dynamic(["Directory.ReadWrite.All", "RoleManagement.ReadWrite.Directory", "AppRoleAssignment.ReadWrite.All", "Application.ReadWrite.All",
       "Mail.Read", "Mail.ReadWrite", "Mail.Send", "Files.Read.All", "Files.ReadWrite.All", "Sites.ReadWrite.All", "User.ReadWrite.All"]);
   AuditLogs
-  | where ingestion_time() > ago(5m)
+  | where ingestion_time() between (ago(5m) .. now())
   | where OperationName in~ ("Add app role assignment to service principal", "Add delegated permission grant") and Result =~ "success"
   | mv-expand Target = TargetResources
   | mv-expand Change = Target.modifiedProperties

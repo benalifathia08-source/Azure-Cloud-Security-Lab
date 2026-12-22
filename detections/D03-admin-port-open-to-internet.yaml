@@ -28,7 +28,7 @@ query: |
       | where Port == "*" or (Low <= 22 and High >= 22) or (Low <= 3389 and High >= 3389)
       | summarize Port = strcat_array(make_set(Port), ","), Source = strcat_array(make_set(Source), ",") by CorrelationId, ResourceId;
   AzureActivity
-  | where ingestion_time() > ago(5m)
+  | where ingestion_time() between (ago(5m) .. now())
   | where OperationNameValue has "networkSecurityGroups" and ActivityStatusValue in~ ("Accept", "Success")
   | extend ResourceId = tolower(tostring(parse_json(Properties).entity))
   | summarize arg_min(TimeGenerated, Caller, CallerIpAddress) by CorrelationId, ResourceId

@@ -17,6 +17,7 @@ locals {
 
 # Every 5 minutes each rule looks at the records that ARRIVED in the last 5 minutes (ingestion_time in the query),
 # not at those that happened then. Azure logs come in minutes late, so filtering on event time would miss some.
+# The window has a start AND an end: Sentinel runs rules on a clock 5 minutes behind, and without the end one event alerted twice.
 # The 1-hour period lets a rule find the matching "Start" event of a finished action.
 resource "azurerm_sentinel_alert_rule_scheduled" "detection" {
   for_each                   = local.detections

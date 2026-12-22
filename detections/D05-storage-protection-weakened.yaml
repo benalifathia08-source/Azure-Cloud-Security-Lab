@@ -21,7 +21,7 @@ query: |
       | where isnotempty(Weakness)
       | project CorrelationId, ResourceId, Weakness;
   AzureActivity
-  | where ingestion_time() > ago(5m)
+  | where ingestion_time() between (ago(5m) .. now())
   | where OperationNameValue =~ "Microsoft.Storage/storageAccounts/write" and ActivityStatusValue =~ "Success"
   | project TimeGenerated, CorrelationId, Caller, CallerIpAddress, ResourceId = tolower(tostring(parse_json(Properties).entity))
   | join kind=inner Request on CorrelationId, ResourceId
