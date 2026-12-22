@@ -182,7 +182,7 @@ resource "azurerm_network_interface" "vm" {
 }
 
 resource "azurerm_linux_virtual_machine" "app" {
-  # checkov:skip=CKV_AZURE_50: extensions stay allowed because the Azure Monitor Agent (security logs) is one
+  # checkov:skip=CKV_AZURE_50: the VM has no extension today; blocking them would also block a log agent later
   name                  = "vm-${var.prefix}-app"
   resource_group_name   = azurerm_resource_group.workload.name
   location              = azurerm_resource_group.workload.location

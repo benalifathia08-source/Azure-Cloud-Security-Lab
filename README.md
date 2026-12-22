@@ -21,7 +21,7 @@ Everything is code: Terraform for Azure, KQL for the detections, Python for the 
 |---|---|
 | Attacks caught | **10 of 10**, one alert each |
 | Time from attack to incident | **10 to 15 minutes** |
-| False alarms | None in the 10 harmless tests. **One found later**, then fixed and retested ([the story](#what-went-wrong-and-what-i-learned)) |
+| False alarms | None in 10 harmless tests. **One found later**, then fixed and retested ([the story](#what-went-wrong-and-what-i-learned)) |
 
 ## How it works
 
@@ -91,10 +91,19 @@ the last 5 minutes of events would miss them.
 ## Limits
 
 - Each rule was tested with one or a few attacks in a small, quiet lab. A real company would see more false alarms.
-- The attacks came from my own admin account. No outside attacker was simulated.
+- The attacks came from my own admin account, by script. No outside attacker was simulated.
 - No sign-in detections: Entra ID sign-in logs need a paid licence.
 - The playbook ran live for two of the ten rules. The other checklists use the same code.
-- The secure score stays below 100% partly because some points need paid Defender plans.
+- The secure score is still low at 36%. Most missing points are for VM update checks, VM disk encryption at host and private endpoints.
+- The rules have known blind spots:
+  - D01 watches the subscription only, not a single resource group or a management group.
+  - D02 sees a log export being deleted, but not one being edited to log less, or a Sentinel rule being switched off.
+  - D03 looks for "any address", not for very large address ranges.
+  - D05 does not see the minimum TLS version being lowered.
+  - D06 misses slow reading, and Key Vault logs that arrive more than 15 minutes late.
+  - D07 misses access given through a group or on a level above the vault.
+- No logs from inside the VM are collected.
+- The setup steps below were not yet tested on a second, empty subscription.
 
 ## Run it yourself
 

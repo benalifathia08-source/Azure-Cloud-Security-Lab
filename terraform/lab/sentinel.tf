@@ -1,5 +1,5 @@
 # -----------------------------------------------------------------------------
-# Microsoft Sentinel (M4): switched on for the existing log workspace.
+# Microsoft Sentinel: switched on for the existing log workspace.
 # Cost: 31-day free trial (10 GB/day); the workspace itself stops at 0.5 GB/day.
 # -----------------------------------------------------------------------------
 

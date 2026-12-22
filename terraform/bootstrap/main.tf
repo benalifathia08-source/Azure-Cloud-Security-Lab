@@ -97,7 +97,7 @@ resource "azurerm_storage_container" "state" {
   container_access_type = "private"
 }
 
-# The signed-in admin (Fathia) gets data access to the state, nothing broader.
+# The signed-in admin gets data access to the state, nothing broader.
 resource "azurerm_role_assignment" "state_admin" {
   scope                = azurerm_storage_account.state.id
   role_definition_name = "Storage Blob Data Contributor"
@@ -105,7 +105,7 @@ resource "azurerm_role_assignment" "state_admin" {
 }
 
 output "backend_config" {
-  description = "Values for terraform/lab/backend.hcl"
+  description = "Values for the backend block in terraform/lab/versions.tf"
   value = {
     resource_group_name  = azurerm_resource_group.state.name
     storage_account_name = azurerm_storage_account.state.name

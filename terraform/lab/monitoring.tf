@@ -1,6 +1,6 @@
 # -----------------------------------------------------------------------------
-# Logging foundation (M1). Built first, so every later change is recorded.
-# Sentinel will be switched on for this workspace in M4.
+# Logging foundation. Built first, so every later change is recorded.
+# Sentinel is switched on for this workspace in sentinel.tf.
 # -----------------------------------------------------------------------------
 
 resource "azurerm_resource_group" "monitor" {

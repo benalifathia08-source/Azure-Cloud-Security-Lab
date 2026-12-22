@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Creates the lab's cost alert (step M0). Run once, after `az login`.
+  Creates the lab's cost alert. Run once, after `az login`.
 
 .DESCRIPTION
   One subscription budget of 15 USD per month with three e-mail alerts:

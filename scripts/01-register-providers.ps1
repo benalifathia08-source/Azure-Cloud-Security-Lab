@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Registers only the Azure resource providers this lab uses (step M0). Free; run once.
+  Registers only the Azure resource providers this lab uses. Free; run once.
 
 .DESCRIPTION
   A new subscription can't create VMs, Key Vaults etc. until each "resource provider" is
