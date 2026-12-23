@@ -1,6 +1,6 @@
 {
   "phase": "attack",
-  "started_utc": "2026-12-22T15:04:57+00:00",
+  "started_utc": "2026-12-23T10:24:40+00:00",
   "passed": 10,
   "total": 10,
   "rules": [
@@ -13,7 +13,7 @@
       "verdict": "PASS",
       "incident_opened": true,
       "in_alert_table": true,
-      "minutes_to_alert": 15.7
+      "minutes_to_alert": 11.7
     },
     {
       "rule": "D02",
@@ -24,7 +24,7 @@
       "verdict": "PASS",
       "incident_opened": true,
       "in_alert_table": true,
-      "minutes_to_alert": 10.8
+      "minutes_to_alert": 11.8
     },
     {
       "rule": "D03",
@@ -35,7 +35,7 @@
       "verdict": "PASS",
       "incident_opened": true,
       "in_alert_table": true,
-      "minutes_to_alert": 10.7
+      "minutes_to_alert": 11.7
     },
     {
       "rule": "D04",
@@ -46,7 +46,7 @@
       "verdict": "PASS",
       "incident_opened": true,
       "in_alert_table": true,
-      "minutes_to_alert": 17.3
+      "minutes_to_alert": 13.2
     },
     {
       "rule": "D05",
@@ -57,7 +57,7 @@
       "verdict": "PASS",
       "incident_opened": true,
       "in_alert_table": true,
-      "minutes_to_alert": 10.7
+      "minutes_to_alert": 11.7
     },
     {
       "rule": "D06",
@@ -68,7 +68,7 @@
       "verdict": "PASS",
       "incident_opened": true,
       "in_alert_table": true,
-      "minutes_to_alert": 10.8
+      "minutes_to_alert": 8.1
     },
     {
       "rule": "D07",
@@ -79,7 +79,7 @@
       "verdict": "PASS",
       "incident_opened": true,
       "in_alert_table": true,
-      "minutes_to_alert": 15.7
+      "minutes_to_alert": 11.6
     },
     {
       "rule": "D08",
@@ -90,7 +90,7 @@
       "verdict": "PASS",
       "incident_opened": true,
       "in_alert_table": true,
-      "minutes_to_alert": 8.2
+      "minutes_to_alert": 13.0
     },
     {
       "rule": "D09",
@@ -101,7 +101,7 @@
       "verdict": "PASS",
       "incident_opened": true,
       "in_alert_table": true,
-      "minutes_to_alert": 12.4
+      "minutes_to_alert": 8.1
     },
     {
       "rule": "D10",
@@ -112,7 +112,7 @@
       "verdict": "PASS",
       "incident_opened": true,
       "in_alert_table": true,
-      "minutes_to_alert": 12.4
+      "minutes_to_alert": 10.9
     }
   ]
 }

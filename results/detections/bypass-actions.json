@@ -2,37 +2,37 @@
   {
     "rule": "D01-group",
     "action": "Owner on ONE RESOURCE GROUP given to a normal user",
-    "started_utc": "2026-12-22T15:31:35+00:00",
+    "started_utc": "2026-12-23T10:44:48+00:00",
     "played": true
   },
   {
     "rule": "D02-edit",
     "action": "Log export EDITED to stop recording deletions",
-    "started_utc": "2026-12-22T15:31:35+00:00",
+    "started_utc": "2026-12-23T10:44:48+00:00",
     "played": true
   },
   {
     "rule": "D02-rule",
     "action": "Sentinel rule deleted",
-    "started_utc": "2026-12-22T15:31:35+00:00",
+    "started_utc": "2026-12-23T10:44:48+00:00",
     "played": true
   },
   {
     "rule": "D03-range",
     "action": "SSH opened to half of the internet (0.0.0.0/1)",
-    "started_utc": "2026-12-22T15:31:35+00:00",
+    "started_utc": "2026-12-23T10:44:48+00:00",
     "played": true
   },
   {
     "rule": "D05-tls",
     "action": "Old TLS 1.0 allowed again",
-    "started_utc": "2026-12-22T15:31:35+00:00",
+    "started_utc": "2026-12-23T10:44:48+00:00",
     "played": true
   },
   {
     "rule": "D07-group",
     "action": "Key Vault role for ITSELF, given on the resource group above",
-    "started_utc": "2026-12-22T15:31:36+00:00",
+    "started_utc": "2026-12-23T10:44:49+00:00",
     "played": true
   }
 ]

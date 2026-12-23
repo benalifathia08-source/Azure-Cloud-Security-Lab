@@ -12,7 +12,7 @@ terraform {
   # The names below are not secrets: nobody can read the state without an Entra role on it.
   backend "azurerm" {
     resource_group_name  = "rg-asl-tfstate"
-    storage_account_name = "stasltfstateyhlahw"
+    storage_account_name = "stasltfstatetae43q"
     container_name       = "tfstate"
     key                  = "lab.tfstate"
     use_azuread_auth     = true

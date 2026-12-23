@@ -2,61 +2,61 @@
   {
     "rule": "D01",
     "action": "Owner on the whole subscription given to a normal user",
-    "started_utc": "2026-12-22T15:04:57+00:00",
+    "started_utc": "2026-12-23T10:24:40+00:00",
     "played": true
   },
   {
     "rule": "D02",
     "action": "A log export is DELETED",
-    "started_utc": "2026-12-22T15:04:57+00:00",
+    "started_utc": "2026-12-23T10:24:40+00:00",
     "played": true
   },
   {
     "rule": "D03",
     "action": "SSH opened to the whole internet",
-    "started_utc": "2026-12-22T15:04:57+00:00",
+    "started_utc": "2026-12-23T10:24:40+00:00",
     "played": true
   },
   {
     "rule": "D04",
     "action": "Command run as root on the VM through Azure",
-    "started_utc": "2026-12-22T15:30:09+00:00",
+    "started_utc": "2026-12-23T10:24:40+00:00",
     "played": true
   },
   {
     "rule": "D05",
     "action": "Account keys switched back on",
-    "started_utc": "2026-12-22T15:04:57+00:00",
+    "started_utc": "2026-12-23T10:24:40+00:00",
     "played": true
   },
   {
     "rule": "D06",
     "action": "Secrets read 15 times in a row",
-    "started_utc": "2026-12-22T15:04:57+00:00",
+    "started_utc": "2026-12-23T10:24:41+00:00",
     "played": true
   },
   {
     "rule": "D07",
     "action": "An identity gives ITSELF a Key Vault role",
-    "started_utc": "2026-12-22T15:04:58+00:00",
+    "started_utc": "2026-12-23T10:24:41+00:00",
     "played": true
   },
   {
     "rule": "D08",
     "action": "New password added to the app",
-    "started_utc": "2026-12-22T15:04:58+00:00",
+    "started_utc": "2026-12-23T10:24:43+00:00",
     "played": true
   },
   {
     "rule": "D09",
     "action": "User added to Application Administrator",
-    "started_utc": "2026-12-22T15:05:02+00:00",
+    "started_utc": "2026-12-23T10:24:45+00:00",
     "played": true
   },
   {
     "rule": "D10",
     "action": "App gets Directory.ReadWrite.All",
-    "started_utc": "2026-12-22T15:05:03+00:00",
+    "started_utc": "2026-12-23T10:49:35+00:00",
     "played": true
   }
 ]
