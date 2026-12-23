@@ -5,6 +5,7 @@ Usage: python scripts/check_rules.py 7d     looks back 7 days instead of the las
 import pathlib
 import re
 import sys
+import time
 
 import yaml
 
@@ -15,9 +16,14 @@ LA = "https://api.loganalytics.io"
 
 def kql(query):
     workspace_id = call(sub_path(workspace(), "2023-09-01"))[1]["properties"]["customerId"]
-    status, data = call(f"{LA}/v1/workspaces/{workspace_id}/query", LA, "POST", {"query": query})
-    if status != 200:
-        raise RuntimeError(str(data)[:600])
+    for wait in (2, 5, 10, None):
+        status, data = call(f"{LA}/v1/workspaces/{workspace_id}/query", LA, "POST", {"query": query})
+        if status == 200 and "error" not in data:
+            break
+        # Azure sometimes answers 200 with an incomplete result and an error inside; asking again helps. A wrong query (400) stays wrong.
+        if status == 400 or wait is None:
+            raise RuntimeError(str(data)[-600:])
+        time.sleep(wait)
     table = data["tables"][0]
     names = [c["name"] for c in table["columns"]]
     return [dict(zip(names, row)) for row in table["rows"]]

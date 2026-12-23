@@ -55,7 +55,8 @@ def main(phase, minutes, only=()):
     begin = min(a["started_utc"] for a in actions.values())
     expected = collections.Counter(k[:3] for k in actions)  # alerts that each rule should raise
     stop = time.time() + minutes * 60
-    while True:
+    def look():
+        """One look at the workspace: which logs arrived, and which alerts exist."""
         logs = {}
         for rule in actions:
             q = SEEN.get(rule, SEEN[rule[:3]])
@@ -73,6 +74,20 @@ def main(phase, minutes, only=()):
             | summarize Seen = min(Seen), Source = make_set(Source), Name = take_any(Name) by Id | mv-expand Source to typeof(string)
             | summarize alerts = dcount(Id), last_seen = max(Seen), sources = make_set(Source) by rule = substring(Name, 0, 3)"""):
             alerts[a["rule"]] = a
+        return logs, alerts
+
+    problems = 0
+    while True:
+        try:
+            logs, alerts = look()
+            problems = 0
+        except (RuntimeError, LookupError, OSError) as e:  # one bad answer from Azure must not end a 40-minute run
+            problems += 1
+            print("Azure gave no usable answer, trying again:", type(e).__name__, flush=True)
+            if problems == 5:
+                raise
+            time.sleep(30)
+            continue
         now = datetime.datetime.now(datetime.timezone.utc)
         print(now.strftime("%H:%M:%S"), f"logs {len(logs)}/{len(actions)}, alerts {sorted(alerts)}", flush=True)
         if phase != "harmless" and all(alerts.get(r, {}).get("alerts", 0) >= n for r, n in expected.items()) \

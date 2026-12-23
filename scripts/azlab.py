@@ -36,7 +36,7 @@ def token(resource):
     return az("account", "get-access-token", "--resource", resource, "--query", "accessToken", "-o", "tsv")
 
 
-def call(url, resource=ARM, method="GET", body=None, headers=None):
+def call(url, resource=ARM, method="GET", body=None, headers=None, retried=False):
     """Return (HTTP status, parsed JSON or text). resource=None sends an anonymous request."""
     req = urllib.request.Request(url, method=method, headers=dict(headers or {}))
     if resource:
@@ -49,6 +49,9 @@ def call(url, resource=ARM, method="GET", body=None, headers=None):
             status, raw = r.status, r.read().decode("utf-8", "replace")
     except urllib.error.HTTPError as e:
         status, raw = e.code, e.read().decode("utf-8", "replace")
+    if status == 401 and resource and not retried:  # a token lasts about an hour and long test runs outlive it: get a new one, once
+        token.cache_clear()
+        return call(url, resource, method, body, headers, retried=True)
     try:
         return status, json.loads(raw)
     except ValueError:

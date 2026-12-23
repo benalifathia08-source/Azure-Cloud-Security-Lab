@@ -219,7 +219,7 @@ def edit_app(n):
 
 def vm_power(n, action, state):
     do("POST", f"{ARM}{n['vm']}/{action}?api-version=2024-07-01")
-    end = time.time() + 240
+    end = time.time() + 600  # usually 1 minute, but Azure once took more than 4
     while time.time() < end:
         view = call(f"{ARM}{n['vm']}/instanceView?api-version=2024-07-01")[1]
         if any(s.get("code") == f"PowerState/{state}" for s in view.get("statuses", [])):
