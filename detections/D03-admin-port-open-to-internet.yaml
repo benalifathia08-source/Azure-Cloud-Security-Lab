@@ -18,7 +18,7 @@ query: |
   let Request = AzureActivity
       | where OperationNameValue in~ ("Microsoft.Network/networkSecurityGroups/securityRules/write", "Microsoft.Network/networkSecurityGroups/write")
       | where ActivityStatusValue =~ "Start"
-      | extend P = parse_json(Properties)
+      | extend P = parse_json(Properties), Asked = TimeGenerated, AskedArrived = ingestion_time()
       | extend Body = parse_json(tostring(P.requestbody)), ResourceId = tolower(tostring(P.entity))
       | extend Rules = iff(isnull(Body.properties.securityRules), pack_array(Body), Body.properties.securityRules)
       | mv-expand Rule = Rules
@@ -34,11 +34,13 @@ query: |
       | mv-expand Port = Ports to typeof(string)
       | extend Low = toint(split(Port, "-")[0]), High = toint(split(Port, "-")[-1])
       | where Port == "*" or (Low <= 22 and High >= 22) or (Low <= 3389 and High >= 3389)
-      | summarize Port = strcat_array(make_set(Port), ","), Source = strcat_array(make_set(Source), ",") by CorrelationId, ResourceId;
+      | summarize Port = strcat_array(make_set(Port), ","), Source = strcat_array(make_set(Source), ",") by CorrelationId, ResourceId, Asked, AskedArrived;
   AzureActivity
-  | where ingestion_time() between (ago(5m) .. now())
   | where OperationNameValue has "networkSecurityGroups" and ActivityStatusValue in~ ("Accept", "Success")
-  | extend ResourceId = tolower(tostring(parse_json(Properties).entity))
-  | summarize arg_min(TimeGenerated, Caller, CallerIpAddress) by CorrelationId, ResourceId
+  | project TimeGenerated, DoneArrived = ingestion_time(), CorrelationId, Caller, CallerIpAddress, ResourceId = tolower(tostring(parse_json(Properties).entity))
   | join kind=inner Request on CorrelationId, ResourceId
+  // Azure can deliver the request and its result minutes apart and in any order: alert once, when the pair is complete
+  | where TimeGenerated >= Asked
+  | summarize DoneArrived = min(DoneArrived), arg_min(TimeGenerated, Caller, CallerIpAddress) by CorrelationId, ResourceId, Asked, AskedArrived, Port, Source
+  | where max_of(AskedArrived, DoneArrived) between (ago(5m) .. now())
   | project TimeGenerated, Caller, CallerIpAddress, Port, Source, ResourceId

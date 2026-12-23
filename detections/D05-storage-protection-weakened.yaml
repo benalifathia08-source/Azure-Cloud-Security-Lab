@@ -25,10 +25,13 @@ query: |
           iff(tostring(Body.networkAcls.defaultAction) =~ "Allow", dynamic(["firewall open to all networks"]), dynamic([])),
           iff(tostring(Body.minimumTlsVersion) in ("TLS1_0", "TLS1_1"), dynamic(["old TLS allowed"]), dynamic([]))), ", ")
       | where isnotempty(Weakness)
-      | project CorrelationId, ResourceId, Weakness;
+      | project CorrelationId, ResourceId, Weakness, Asked = TimeGenerated, AskedArrived = ingestion_time();
   AzureActivity
-  | where ingestion_time() between (ago(5m) .. now())
   | where OperationNameValue =~ "Microsoft.Storage/storageAccounts/write" and ActivityStatusValue =~ "Success"
-  | project TimeGenerated, CorrelationId, Caller, CallerIpAddress, ResourceId = tolower(tostring(parse_json(Properties).entity))
+  | project TimeGenerated, DoneArrived = ingestion_time(), CorrelationId, Caller, CallerIpAddress, ResourceId = tolower(tostring(parse_json(Properties).entity))
   | join kind=inner Request on CorrelationId, ResourceId
+  // Azure can deliver the request and its result minutes apart and in any order: alert once, when the pair is complete
+  | where TimeGenerated >= Asked
+  | summarize DoneArrived = min(DoneArrived), arg_min(TimeGenerated, Caller, CallerIpAddress) by CorrelationId, ResourceId, Asked, AskedArrived, Weakness
+  | where max_of(AskedArrived, DoneArrived) between (ago(5m) .. now())
   | project TimeGenerated, Caller, CallerIpAddress, Weakness, ResourceId

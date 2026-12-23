@@ -32,17 +32,21 @@ query: |
       | extend Missing = set_union(set_difference(coalesce(Needed, dynamic([])), Kept), Off)
       | extend Moved = isnotnull(Needed) and tostring(Body.workspaceId) !has "/workspaces/law-asl-"
       | where array_length(Missing) > 0 or Moved
-      | project CorrelationId, ResourceId, Change = iff(Moved, "logs sent elsewhere", strcat("no longer logged: ", strcat_array(Missing, ", ")));
+      | project CorrelationId, ResourceId, Asked = TimeGenerated, AskedArrived = ingestion_time(), Change = iff(Moved, "logs sent elsewhere", strcat("no longer logged: ", strcat_array(Missing, ", ")));
   let Done = AzureActivity
-      | where ingestion_time() between (ago(5m) .. now())
       | where ActivityStatusValue =~ "Success"
-      | extend ResourceId = tolower(tostring(parse_json(Properties).entity));
+      | extend ResourceId = tolower(tostring(parse_json(Properties).entity)), DoneArrived = ingestion_time();
   let Deleted = Done
+      | where DoneArrived between (ago(5m) .. now())
       | where OperationNameValue in~ ("Microsoft.Insights/diagnosticSettings/delete", "Microsoft.OperationalInsights/workspaces/delete",
           "Microsoft.SecurityInsights/alertRules/delete", "Microsoft.SecurityInsights/onboardingStates/delete")
       | extend Change = "deleted";
   Done
   | where OperationNameValue =~ "Microsoft.Insights/diagnosticSettings/write"
   | join kind=inner Reduced on CorrelationId, ResourceId
+  // Azure can deliver the request and its result minutes apart and in any order: alert once, when the pair is complete
+  | where TimeGenerated >= Asked
+  | summarize DoneArrived = min(DoneArrived), arg_min(TimeGenerated, Caller, CallerIpAddress, OperationNameValue) by CorrelationId, ResourceId, Asked, AskedArrived, Change
+  | where max_of(AskedArrived, DoneArrived) between (ago(5m) .. now())
   | union Deleted
   | project TimeGenerated, Caller, CallerIpAddress, OperationNameValue, Change, ResourceId

@@ -23,11 +23,10 @@ query: |
       | extend RoleId = tolower(extract(@"(?i)roleDefinitions/([0-9a-f\-]{36})", 1, Body)),
                GranteeId = tolower(extract(@'(?i)"principalId"\s*:\s*"([0-9a-f\-]{36})"', 1, Body)),
                CallerId = tolower(tostring(parse_json(Claims)["http://schemas.microsoft.com/identity/claims/objectidentifier"]))
-      | project CorrelationId, Target, RoleId, GranteeId, CallerId;
+      | project CorrelationId, Target, RoleId, GranteeId, CallerId, Asked = TimeGenerated, AskedArrived = ingestion_time();
   let Done = AzureActivity
-      | where ingestion_time() between (ago(5m) .. now())
       | where OperationNameValue =~ "Microsoft.Authorization/roleAssignments/write" and ActivityStatusValue =~ "Success"
-      | project TimeGenerated, CorrelationId, Target = tolower(tostring(parse_json(Properties).entity)), Caller, CallerIpAddress;
+      | project TimeGenerated, DoneArrived = ingestion_time(), CorrelationId, Target = tolower(tostring(parse_json(Properties).entity)), Caller, CallerIpAddress;
   let TopRoles = datatable(RoleId: string, Role: string) [
       "8e3af657-a8ff-443c-a75c-2fe8c4bcb635", "Owner",
       "18d7d88d-d35e-4fb5-a5c3-7773c20a72d9", "User Access Administrator",
@@ -37,4 +36,8 @@ query: |
   | where Target matches regex @"(?i)^/subscriptions/[0-9a-f\-]+(/resourcegroups/[^/]+)?/providers/microsoft\.authorization/"
   | join kind=inner TopRoles on RoleId
   | join kind=inner Done on CorrelationId, Target // one Terraform run shares one CorrelationId, so the resource must match too
+  // Azure can deliver the request and its result minutes apart and in any order: alert once, when the pair is complete
+  | where TimeGenerated >= Asked
+  | summarize DoneArrived = min(DoneArrived), arg_min(TimeGenerated, Caller, CallerIpAddress) by CorrelationId, Target, Asked, AskedArrived, Role, GranteeId
+  | where max_of(AskedArrived, DoneArrived) between (ago(5m) .. now())
   | project TimeGenerated, Caller, CallerIpAddress, Role, GranteeId, ResourceId = Target
