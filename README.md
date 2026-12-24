@@ -60,8 +60,8 @@ One file per rule, with the query, the ATT&CK technique and the first response s
 | Rule | Detects | ATT&CK | Alert after |
 |---|---|---|---|
 | [D01](detections/D01-owner-granted-at-subscription.yaml) | Owner-level role granted on the subscription or a resource group | T1098.003 | 11.7 min |
-| [D02](detections/D02-logging-turned-off.yaml) | Security logging turned off or reduced | T1562.008 | 11.8 min |
-| [D03](detections/D03-admin-port-open-to-internet.yaml) | SSH or RDP opened to the internet | T1562.007 | 11.7 min |
+| [D02](detections/D02-logging-turned-off.yaml) | Security logging turned off or reduced | T1685.002 | 11.8 min |
+| [D03](detections/D03-admin-port-open-to-internet.yaml) | SSH or RDP opened to the internet | T1686.001 | 11.7 min |
 | [D04](detections/D04-vm-run-command.yaml) | Command run on a VM through Azure | T1651 | 13.2 min |
 | [D05](detections/D05-storage-protection-weakened.yaml) | Storage account protection weakened | T1530 | 11.7 min |
 | [D06](detections/D06-key-vault-secret-burst.yaml) | Many Key Vault secrets read in a short time | T1555.006 | 8.1 min |
@@ -70,6 +70,7 @@ One file per rule, with the query, the ATT&CK technique and the first response s
 | [D09](detections/D09-privileged-entra-role-added.yaml) | User added to a privileged Entra role | T1098.003 | 8.1 min |
 | [D10](detections/D10-risky-app-permission-granted.yaml) | High-risk permission granted to an app | T1528 | 10.9 min |
 
+- **ATT&CK IDs:** MITRE replaced T1562.008 and T1562.007 with the two new IDs in this table. The rules in Sentinel still send the older T1562, as tested.
 - **Late logs:** Azure delivered logs 5 to 9 minutes late, so the rules look at when a log **arrived**, not when the event happened.
 - **Attacking my own rules:** after the first 10 of 10, I looked for ways around them. For example, D02 saw a log export being *deleted*,
   but not *edited* to record less. I improved six rules and ran every test again ([results](results/detections)).

@@ -7,7 +7,7 @@
 |---|---|
 | **Alert** | D02 Security logging turned off or reduced |
 | **Severity** | High |
-| **MITRE ATT&CK** | T1562.008 Impair Defenses: Disable or Modify Cloud Logs |
+| **MITRE ATT&CK** | T1685.002 Disable or Modify Tools: Disable or Modify Cloud Log |
 | **Detected** | 2026-12-22 15:45:50 UTC, about 14 minutes after the event |
 | **Who did it** | Lab admin account (name and IP address removed from this report) |
 | **What was changed** | `blob-access-to-law`, the log export of the storage account with the customer report |

@@ -2,7 +2,7 @@ id: D03
 name: "SSH or RDP opened to the internet"
 severity: High
 tactics: ["DefenseEvasion", "InitialAccess"]
-techniques: ["T1562"] # T1562.007
+techniques: ["T1562"] # T1686.001 (T1562 is the older ID of the same family, used in the tested rule)
 description: >-
   A firewall (NSG) rule now lets any internet address, or a very large public range, reach port 22 or 3389.
   Handles single ports, lists, ranges and '*'.

@@ -2,7 +2,7 @@ id: D02
 name: "Security logging turned off or reduced"
 severity: High
 tactics: ["DefenseEvasion"]
-techniques: ["T1562"] # T1562.008
+techniques: ["T1562"] # T1685.002 (T1562 is the older ID of the same family, used in the tested rule)
 description: >-
   A log export (diagnostic setting), the log workspace, Sentinel or a Sentinel rule was deleted, or an export was
   edited so that it records less or sends the logs elsewhere. Attackers do this first to work unseen.
