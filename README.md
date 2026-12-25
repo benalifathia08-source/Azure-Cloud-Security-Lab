@@ -121,3 +121,6 @@ All 50 resources were created on the first try, in about 5 minutes.
 GitHub Actions checks every change with `terraform validate`, TFLint and Checkov. It has no access to Azure.
 
 [MIT license](LICENSE)
+
+---
+**Author:** Fathia Ben Ali · [LinkedIn](https://www.linkedin.com/in/fathia-ben-ali) · [All projects](https://github.com/benalifathia08-source)
